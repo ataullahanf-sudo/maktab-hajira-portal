@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>আল-আবরার নূরানী ফাউন্ডেশন — হাজিরা অ্যানালিটিক্স ড্যাশবোর্ড</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #090d16;
+      --bg-card: #111827;
+      --bg-card-2: #161f33;
+      --border: rgba(148, 163, 184, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-emerald: #10b981;
+      --accent-blue: #38bdf8;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-violet: #a78bfa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: radial-gradient(circle at top right, #132038 0%, var(--bg-main) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 18px;
+    }
+
+    #pinOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 10, 19, 0.96);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .pin-box {
+      width: 100%;
+      max-width: 360px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent-blue);
+      border-radius: 16px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .pin-box h2 { font-size: 20px; margin-bottom: 6px; }
+    .pin-box p { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+    .pin-box input {
+      width: 100%;
+      padding: 12px;
+      font-size: 22px;
+      letter-spacing: 8px;
+      text-align: center;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-main);
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .pin-box button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pin-err { color: var(--accent-rose); font-size: 13px; margin-top: 10px; display: none; }
+
+    #dashboardApp { display: none; max-width: 1320px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+    }
+
+    .brand-title { font-size: 21px; font-weight: 700; }
+    .brand-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .ctrl-input, .btn-action {
+      background: var(--bg-card-2);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-scanner {
+      text-decoration: none;
+      background: #1e293b;
+      font-weight: 600;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--kpi-color, var(--accent-blue));
+    }
+
+    .kpi-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .kpi-value { font-size: 28px; font-weight: 800; margin: 8px 0 4px; color: var(--kpi-color, var(--text-main)); }
+    .kpi-note { font-size: 12px; color: var(--text-muted); }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title { font-size: 16px; font-weight: 700; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--accent-emerald);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th { color: var(--text-muted); font-weight: 700; background: rgba(15, 23, 42, 0.65); }
+    tr:hover td { background: rgba(255, 255, 255, 0.025); }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .b-green { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .b-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .b-rose { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+
+    .pct-bar-bg {
+      width: 110px;
+      height: 8px;
+      background: rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    .pct-bar-fill { height: 100%; border-radius: 999px; }
+
+    .status-msg { font-size: 13px; color: var(--text-muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div id="pinOverlay">
+    <div class="pin-box">
+      <h2>🔒 ব্যক্তিগত ড্যাশবোর্ড লক</h2>
+      <p>হাজিরা ও পার্সেন্টেজ দেখতে গোপন PIN দিন</p>
+      <input type="password" id="pinInput" maxlength="6" inputmode="numeric" placeholder="••••" autofocus>
+      <button type="button" onclick="verifyPin()">ড্যাশবোর্ড খুলুন</button>
+      <div id="pinErr" class="pin-err">ভুল PIN! আবার চেষ্টা করুন।</div>
+    </div>
+  </div>
+
+  <div id="dashboardApp">
+    <div class="topbar">
+      <div>
+        <div class="brand-title">📊 হাজিরা অ্যানালিটিক্স ও পার্সেন্টেজ ড্যাশবোর্ড</div>
+        <div class="brand-sub" id="metaInfo">ডেটা লোড হচ্ছে...</div>
+      </div>
+      <div class="controls">
+        <input type="month" id="monthPicker" class="ctrl-input">
+        <input type="text" id="searchInput" class="ctrl-input" placeholder="নাম বা ID দিয়ে খুঁজুন...">
+        <button type="button" class="btn-action btn-primary" onclick="loadDashboard()">↻ রিফ্রেশ</button>
+        <a href="index.html" class="btn-action btn-scanner">📷 স্ক্যানার পেজ</a>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card" style="--kpi-color: var(--accent-blue);">
+        <div class="kpi-label">মোট ছাত্রছাত্রী</div>
+        <div class="kpi-value" id="kpiTotal">-</div>
+        <div class="kpi-note">নিবন্ধিত শিক্ষার্থী</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: var(--accent-emerald);">
+        <div class="kpi-label">আজকের উপস্থিতি</div>
+        <div class="kpi-value" id="kpiPresent">-</div>
+        <div class="kpi-note" id="kpiSessionNote">সকাল ও বিকেল সেশন</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: var(--accent-rose);">
+        <div class="kpi-label">আজকের অনুপস্থিত</div>
+        <div class="kpi-value" id="kpiAbsent">-</div>
+        <div class="kpi-note">আজ এখনো আসেনি</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color: var(--accent-violet);">
+        <div class="kpi-label">মাসিক গড় উপস্থিতি</div>
+        <div class="kpi-value" id="kpiAvgRate">-%</div>
+        <div class="kpi-note" id="kpiWorkingDays">কার্যদিবস: -</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">📈 দৈনিক উপস্থিতি বনাম অনুপস্থিতি গ্রাফ</div>
+      </div>
+      <div style="height: 270px;">
+        <canvas id="attendanceChart"></canvas>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="monthly" onclick="switchTab('monthly')">📋 মাসিক উপস্থিতি ও পার্সেন্টেজ</button>
+        <button type="button" class="tab-btn" data-tab="present" onclick="switchTab('present')">✅ আজকের উপস্থিত তালিকা</button>
+        <button type="button" class="tab-btn" data-tab="absent" onclick="switchTab('absent')">❌ আজকের অনুপস্থিত তালিকা</button>
+      </div>
+      <div id="tabContent" class="table-wrap"></div>
+      <div id="statusMsg" class="status-msg"></div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxun6ajQJK2DtCQwMvoHPR1fNGw368QROJWP4uH4a6z6wIymU_IW7pN3Kj3eNvNqS3mdA/exec";
+    const ADMIN_PIN = "2242";
+
+    let dashData = null;
+    let activeTab = "monthly";
+    let chartInstance = null;
+
+    function verifyPin() {
+      const val = document.getElementById("pinInput").value.trim();
+      const savedPin = localStorage.getItem("alabraar_pin") || ADMIN_PIN;
+      if (val === savedPin) {
+        document.getElementById("pinOverlay").style.display = "none";
+        document.getElementById("dashboardApp").style.display = "block";
+        initDashboard();
+      } else {
+        document.getElementById("pinErr").style.display = "block";
+        document.getElementById("pinInput").value = "";
+      }
+    }
+
+    document.getElementById("pinInput").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") verifyPin();
+    });
+
+    function initDashboard() {
+      const now = new Date();
+      const ym = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+      document.getElementById("monthPicker").value = ym;
+
+      document.getElementById("monthPicker").addEventListener("change", loadDashboard);
+      document.getElementById("searchInput").addEventListener("input", renderCurrentTab);
+
+      loadDashboard();
+    }
+
+    function loadDashboard() {
+      const monthVal = document.getElementById("monthPicker").value;
+      document.getElementById("statusMsg").innerText = "সার্ভার থেকে ডেটা আনা হচ্ছে...";
+
+      fetch(`${SCRIPT_URL}?action=dashboard&month=${encodeURIComponent(monthVal)}`)
+        .then(res => res.json())
+        .then(data => {
+          if (!data.success) {
+            document.getElementById("statusMsg").innerText = "ত্রুটি: " + (data.message || "ডেটা পাওয়া যায়নি");
+            return;
+          }
+          dashData = data;
+          renderKPIs();
+          renderChart();
+          renderCurrentTab();
+          document.getElementById("statusMsg").innerText = "সর্বশেষ আপডেট: " + new Date().toLocaleTimeString("bn-BD");
+        })
+        .catch(() => {
+          document.getElementById("statusMsg").innerText = "নেটওয়ার্ক বা Apps Script অ্যাক্সেস সমস্যা! Apps Script ডিপ্লয়মেন্ট 'Anyone' সেট করা আছে কি না দেখুন।";
+        });
+    }
+
+    function renderKPIs() {
+      const s = dashData.summary;
+      document.getElementById("kpiTotal").innerText = s.totalStudents;
+      document.getElementById("kpiPresent").innerText = s.presentToday;
+      document.getElementById("kpiAbsent").innerText = s.absentToday;
+      document.getElementById("kpiAvgRate").innerText = s.avgMonthlyRate + "%";
+      document.getElementById("kpiSessionNote").innerText = `AM: ${s.amPresent} | PM: ${s.pmPresent}`;
+      document.getElementById("kpiWorkingDays").innerText = `কার্যদিবস: ${s.workingDays} দিন`;
+      document.getElementById("metaInfo").innerText = `আজকের তারিখ: ${dashData.todayDate} | নির্বাচিত মাস: ${dashData.selectedMonth}`;
+    }
+
+    function renderChart() {
+      const ctx = document.getElementById("attendanceChart").getContext("2d");
+      const labels = dashData.dailyChart.map(d => d.date.slice(5));
+      const presentArr = dashData.dailyChart.map(d => d.present);
+      const absentArr = dashData.dailyChart.map(d => d.absent);
+
+      if (chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: "উপস্থিত",
+              data: presentArr,
+              backgroundColor: "rgba(16, 185, 129, 0.75)",
+              borderRadius: 6
+            },
+            {
+              label: "অনুপস্থিত",
+              data: absentArr,
+              backgroundColor: "rgba(244, 63, 94, 0.7)",
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#cbd5e1" } } },
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } },
+            y: { beginAtZero: true, ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.1)" } }
+          }
+        }
+      });
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+      if (!dashData) return;
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const container = document.getElementById("tabContent");
+
+      if (activeTab === "monthly") {
+        const list = dashData.monthlyReport.filter(r =>
+          r.id.toLowerCase().includes(q) || r.name.toLowerCase().includes(q)
+        );
+
+        let html = `<table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>নাম</th>
+              <th>উপস্থিত দিন</th>
+              <th>অনুপস্থিত দিন</th>
+              <th>উপস্থিতি %</th>
+              <th>মোবাইল</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+        list.forEach(r => {
+          const color = r.attendanceRate >= 75 ? "#10b981" : (r.attendanceRate >= 50 ? "#f59e0b" : "#f43f5e");
+          html += `<tr>
+            <td>${r.id}</td>
+            <td><strong>${r.name}</strong></td>
+            <td><span class="badge b-green">${r.presentDays} / ${r.workingDays}</span></td>
+            <td><span class="badge ${r.absentDays > 0 ? 'b-rose' : 'b-green'}">${r.absentDays} দিন</span></td>
+            <td>
+              <div class="pct-bar-bg"><div class="pct-bar-fill" style="width:${r.attendanceRate}%; background:${color};"></div></div>
+              <strong>${r.attendanceRate}%</strong>
+            </td>
+            <td>${r.mobile}</td>
+          </tr>`;
+        });
+
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+      } else if (activeTab === "present") {
+        const list = dashData.presentTodayList.filter(r =>
+          r.id.toLowerCase().includes(q) || r.name.toLowerCase().includes(q)
+        );
+
+        let html = `<table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>নাম</th>
+              <th>সেশন</th>
+              <th>AM In / Out</th>
+              <th>PM In / Out</th>
+              <th>অবস্থা</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+        list.forEach(r => {
+          html += `<tr>
+            <td>${r.id}</td>
+            <td><strong>${r.name}</strong></td>
+            <td><span class="badge b-amber">${r.sessions}</span></td>
+            <td>${r.amIn} / ${r.amOut}</td>
+            <td>${r.pmIn} / ${r.pmOut}</td>
+            <td><span class="badge b-green">${r.status}</span></td>
+          </tr>`;
+        });
+
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+      } else {
+        const list = dashData.absentTodayList.filter(r =>
+          r.id.toLowerCase().includes(q) || r.name.toLowerCase().includes(q)
+        );
+
+        let html = `<table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>নাম</th>
+              <th>কার্ড নং</th>
+              <th>মোবাইল</th>
+              <th>অবস্থা</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+        list.forEach(r => {
+          html += `<tr>
+            <td>${r.id}</td>
+            <td><strong>${r.name}</strong></td>
+            <td>${r.cardNo}</td>
+            <td>${r.mobile}</td>
+            <td><span class="badge b-rose">অনুপস্থিত</span></td>
+          </tr>`;
+        });
+
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+      }
+    }
+  </script>
+</body>
+</html>
