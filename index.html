@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>আল-আবরার নূরানী ফাউন্ডেশন - হাজিরা স্ক্যানার</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #f4f7f6; margin: 0; padding: 15px; }
+    #mainAttendanceApp { display: none; }
+    #attLockScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #022c22; z-index: 999999; display: flex; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
+    .lock-card { background: #ffffff; padding: 28px 22px; border-radius: 16px; width: 100%; max-width: 330px; text-align: center; border-top: 6px solid #d97706; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    .lock-card h2 { color: #064e3b; margin: 0 0 6px; font-size: 20px; }
+    .lock-card input { width: 100%; padding: 12px; font-size: 22px; text-align: center; letter-spacing: 6px; border: 2px solid #064e3b; border-radius: 8px; margin: 14px 0; font-weight: bold; box-sizing: border-box; }
+    .lock-card button { width: 100%; padding: 12px; background: #064e3b; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    h2.page-title { color: #2c3e50; margin-bottom: 10px; font-size: 20px; }
+    .btn-group { margin-bottom: 12px; }
+    button.mode-btn { padding: 12px 24px; font-size: 16px; border: none; border-radius: 8px; cursor: pointer; margin: 5px; font-weight: bold; }
+    .in-btn { background: #27ae60; color: white; }
+    .out-btn { background: #e67e22; color: white; }
+    .active { outline: 4px solid #2c3e50; transform: scale(1.05); }
+    #reader { width: 100%; max-width: 380px; margin: 0 auto; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.15); border: 5px solid #bdc3c7; background: #000; }
+    .manual-box { margin: 12px auto; max-width: 380px; display: flex; gap: 8px; background: white; padding: 8px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); border: 2px solid #2c3e50; }
+    .manual-box input { flex: 1; padding: 10px 12px; font-size: 18px; font-weight: bold; border: 1px solid #ccc; border-radius: 6px; outline: none; text-align: center; }
+    .manual-box button { margin: 0; padding: 10px 18px; background: #2980b9; color: white; font-size: 16px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    #statusBar { margin: 10px auto; max-width: 380px; padding: 12px; border-radius: 10px; font-size: 17px; font-weight: bold; background: #ecf0f1; color: #2c3e50; min-height: 24px; }
+    .st-scan { background: #d6eaf8 !important; color: #1b4f72 !important; }
+    .st-success { background: #d4efdf !important; color: #145a32 !important; }
+    .st-out { background: #fdebd0 !important; color: #7e5109 !important; }
+    .st-warn { background: #fcf3cf !important; color: #7d6608 !important; }
+    .st-err { background: #fadbd8 !important; color: #78281f !important; }
+    .header-box { display: flex; flex-direction: column; align-items: center; margin-bottom: 10px; }
+    .logo-img { width: 65px; height: 65px; border-radius: 50%; object-fit: cover; margin-bottom: 6px; border: 2px solid #2c3e50; }
+    #liveClock { font-size: 13px; font-weight: bold; color: #34495e; background: #ecf0f1; padding: 4px 12px; border-radius: 20px; }
+    .cam-btn { background: #34495e; color: white; margin-top: 8px; padding: 10px 18px; font-size: 14px; border: none; border-radius: 25px; cursor: pointer; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div id="attLockScreen">
+    <div class="lock-card">
+      <h2>🔐 শিক্ষক ও হাজিরা লগইন</h2>
+      <p style="font-size:13px; color:#555; margin:0;">হাজিরা শুরু করতে গোপন পিন দিন</p>
+      <input type="password" id="attPinInput" maxlength="6" inputmode="numeric" placeholder="••••" autofocus>
+      <button type="button" onclick="unlockAttendance()">প্রবেশ করুন</button>
+      <p id="attErr" style="color:#b91c1c; font-size:13px; margin-top:8px; display:none;">❌ ভুল পিন! আবার চেষ্টা করুন।</p>
+    </div>
+  </div>
+
+  <div id="mainAttendanceApp">
+    <div class="header-box">
+      <img src="logo.png.png" alt="Logo" class="logo-img" onerror="this.style.display='none'">
+      <h2 class="page-title" style="margin: 0;">আল-আবরার নূরানী ফাউন্ডেশন</h2>
+      <div id="liveClock">লোড হচ্ছে...</div>
+    </div>
+    <div class="btn-group">
+      <button id="btnIn" class="mode-btn in-btn active" onclick="setMode('In')">আগমন (In)</button>
+      <button id="btnOut" class="mode-btn out-btn" onclick="setMode('Out')">ছুটি (Out)</button>
+    </div>
+    <div class="manual-box">
+      <input type="text" id="manualIdInput" inputmode="numeric" placeholder="কার্ড বা আইডি নম্বর লিখুন...">
+      <button onclick="submitManualId()">হাজিরা দিন</button>
+    </div>
+    <div id="statusBar">কার্ড স্ক্যান করুন অথবা নম্বর লিখুন...</div>
+    <div id="reader"></div>
+    <button class="cam-btn" onclick="switchCamera()">🔄 ক্যামেরা পরিবর্তন করুন</button>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxun6ajQJK2DtCQwMvoHPR1fNGw368QROJWP4uH4a6z6wIymU_IW7pN3Kj3eNvNqS3mdA/exec";
+    let currentMode = "In";
+    let recentScans = {};
+    let audioCtx = null;
+    let scannerStarted = false;
+
+    function getSessionKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const cycle = now.getHours() < 12 ? "AM" : "PM";
+      return `${y}-${m}-${d}_${cycle}`;
+    }
+
+    function hasAlreadyMarked(idString, mode) {
+      const storageKey = "maktab_att_" + getSessionKey();
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      return !!saved[`${idString}_${mode}`];
+    }
+
+    function markAttendanceInStorage(inputStr, officialStr, mode) {
+      const storageKey = "maktab_att_" + getSessionKey();
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      if (inputStr) saved[`${inputStr}_${mode}`] = true;
+      if (officialStr) saved[`${officialStr}_${mode}`] = true;
+      localStorage.setItem(storageKey, JSON.stringify(saved));
+    }
+
+    function unlockAttendance() {
+      const entered = document.getElementById('attPinInput').value.trim();
+      const savedPin = localStorage.getItem('alabraar_pin') || '2242';
+      if (entered === savedPin) {
+        document.getElementById('attLockScreen').style.display = 'none';
+        document.getElementById('mainAttendanceApp').style.display = 'block';
+        document.getElementById('manualIdInput').focus();
+        if (!scannerStarted) {
+          scannerStarted = true;
+          startScanner();
+        }
+      } else {
+        document.getElementById('attErr').style.display = 'block';
+        document.getElementById('attPinInput').value = '';
+      }
+    }
+
+    document.getElementById('attPinInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') unlockAttendance();
+    });
+
+    function playBeep(type) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = (type === 'error') ? "sawtooth" : (type === 'warning' ? "triangle" : "sine");
+        osc.frequency.setValueAtTime(type === 'scan' ? 1200 : (type === 'success' ? 1000 : (type === 'warning' ? 520 : 280)), audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.14);
+      } catch (e) {}
+    }
+
+    function speakBangla(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.lang = 'bn-IN';
+        msg.rate = 1.1;
+        window.speechSynthesis.speak(msg);
+      }
+    }
+
+    function setStatus(cls, text) {
+      const bar = document.getElementById('statusBar');
+      bar.className = cls;
+      bar.innerText = text;
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.getElementById('btnIn').classList.toggle('active', mode === 'In');
+      document.getElementById('btnOut').classList.toggle('active', mode === 'Out');
+      document.getElementById('manualIdInput').focus();
+    }
+
+    const manualInput = document.getElementById('manualIdInput');
+    manualInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); submitManualId(); }
+    });
+
+    function submitManualId() {
+      const val = manualInput.value.trim();
+      if (!val) return;
+      manualInput.value = "";
+      manualInput.focus();
+      processAttendance(val, 'manual');
+    }
+
+    function processAttendance(rawId, inputType) {
+      const cleanId = rawId.trim();
+      if (!cleanId) return;
+
+      const scanKey = `${cleanId}_${currentMode}`;
+      const now = Date.now();
+      if (recentScans[scanKey] && (now - recentScans[scanKey] < 5000)) return;
+      recentScans[scanKey] = now;
+
+      if (hasAlreadyMarked(cleanId, currentMode)) {
+        playBeep('warning');
+        speakBangla(`এই সেশনে ${currentMode === 'In' ? 'হাজিরা' : 'ছুটি'} আগেই নেওয়া হয়েছে`);
+        setStatus('st-warn', `⚠️ নম্বর ${cleanId}: এই সেশনে ${currentMode === 'In' ? 'আগমন' : 'ছুটি'} আগেই নেওয়া হয়েছে!`);
+        return;
+      }
+
+      playBeep('scan');
+      setStatus('st-scan', `⏳ নম্বর ${cleanId} যাচাই হচ্ছে...`);
+
+      fetch(`${SCRIPT_URL}?id=${encodeURIComponent(cleanId)}&mode=${currentMode}&type=${inputType}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            markAttendanceInStorage(cleanId, (data.id || "").toString().trim(), currentMode);
+            playBeep('success');
+            if (currentMode === 'In') {
+              speakBangla(`খোশ আমদেদ ${data.name}`);
+              setStatus('st-success', `✅ খোশ আমদেদ, ${data.name} (${data.time})`);
+            } else {
+              speakBangla(`ফি আমানিল্লাহ ${data.name}`);
+              setStatus('st-out', `👋 ফি আমানিল্লাহ, ${data.name} (${data.time})`);
+            }
+          } else {
+            playBeep('warning');
+            speakBangla(data.message || "আগেই স্ক্যান হয়েছে");
+            setStatus('st-warn', `⚠️ ${data.message}`);
+          }
+        })
+        .catch(() => {
+          playBeep('error');
+          setStatus('st-err', `❌ নেটওয়ার্ক সমস্যা! আবার চেষ্টা করুন।`);
+          delete recentScans[scanKey];
+        });
+    }
+
+    const html5QrCode = new Html5Qrcode("reader", {
+      formatsToSupport: [ Html5QrcodeSupportedFormats.QR_CODE ],
+      experimentalFeatures: { useBarCodeDetectorIfSupported: true }
+    });
+    let currentFacingMode = "environment";
+
+    function startScanner() {
+      const config = { fps: 30, qrbox: { width: 250, height: 250 } };
+      html5QrCode.start(
+        { facingMode: currentFacingMode },
+        config,
+        function(decodedText) { processAttendance(decodedText, 'qr'); }
+      ).catch(() => {
+        currentFacingMode = "user";
+        html5QrCode.start(
+          { facingMode: currentFacingMode },
+          config,
+          function(decodedText) { processAttendance(decodedText, 'qr'); }
+        ).catch(() => {
+          alert("ক্যামেরা ওপেন হচ্ছে না! দয়া করে ব্রাউজারে ক্যামেরার পারমিশন (Allow) দেওয়া আছে কি না চেক করুন।");
+        });
+      });
+    }
+
+    function switchCamera() {
+      html5QrCode.stop().finally(() => {
+        currentFacingMode = (currentFacingMode === "environment") ? "user" : "environment";
+        startScanner();
+      });
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('liveClock').innerText = now.toLocaleDateString('bn-BD', {
+        weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+  </script>
+</body>
+</html>
