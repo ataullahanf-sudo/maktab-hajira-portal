@@ -465,7 +465,7 @@
         <button type="button" class="tab-btn active" data-tab="monthly" onclick="switchTab('monthly')">📋 মাসিক উপস্থিতি ও পার্সেন্টেজ</button>
         <button type="button" class="tab-btn" data-tab="present" onclick="switchTab('present')">✅ উপস্থিত তালিকা</button>
         <button type="button" class="tab-btn" data-tab="absent" onclick="switchTab('absent')">❌ অনুপস্থিত তালিকা</button>
-        <button type="button" class="tab-btn tab-alert" data-tab="alerts" onclick="switchTab('alerts')">🚨 অনিয়মিত (&lt;৫০%)</button>
+        <button type="button" class="tab-btn tab-alert" data-tab="alerts" onclick="switchTab('alerts')">🚨 অনিয়মিত (<৫০%)</button>
         <button type="button" class="tab-btn tab-top" data-tab="top" onclick="switchTab('top')">🏆 সেরা উপস্থিতি (৯০%+)</button>
       </div>
 
@@ -683,8 +683,12 @@
       const waNum = cleanMobile(mobile);
       if (!waNum) return `<span style="color:var(--text-muted); font-size:12px;">নম্বর নেই</span>`;
       const msg = encodeURIComponent(customText || `আসসালামু আলাইকুম, আপনার সন্তান ${name} আজ (${dashData.todayDate}) আল-আবরার নূরানী মক্তবে অনুপস্থিত রয়েছে। অনুগ্রহ করে কারণ জানাবেন।`);
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      const waUrl = isMobile
+        ? `https://wa.me/${waNum}?text=${msg}`
+        : `https://web.whatsapp.com/send?phone=${waNum}&text=${msg}`;
       return `<div class="action-btns">
-        <a class="btn-wa" href="https://wa.me/${waNum}?text=${msg}" target="_blank" rel="noopener">💬 WhatsApp</a>
+        <a class="btn-wa" href="${waUrl}" target="wa_tab">💬 WhatsApp</a>
         <a class="btn-call" href="tel:+${waNum}">📞 কল</a>
       </div>`;
     }
