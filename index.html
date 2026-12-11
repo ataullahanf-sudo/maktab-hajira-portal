@@ -21,7 +21,7 @@
     .active { outline: 4px solid #2c3e50; transform: scale(1.05); }
     #reader { width: 100%; max-width: 380px; margin: 0 auto; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.15); border: 5px solid #bdc3c7; background: #000; }
     .manual-box { margin: 12px auto; max-width: 380px; display: flex; gap: 8px; background: white; padding: 8px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); border: 2px solid #2c3e50; }
-    .manual-box input { flex: 1; padding: 10px 12px; font-size: 18px; font-weight: bold; border: 1px solid #ccc; border-radius: 6px; outline: none; text-align: center; }
+    .manual-box input { flex: 1; padding: 10px 12px; font-size: 18px; font-weight: bold; border: 1px solid #ccc; border-radius: 6px; outline: none; text-align: center; text-transform: uppercase; }
     .manual-box button { margin: 0; padding: 10px 18px; background: #2980b9; color: white; font-size: 16px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
     #statusBar { margin: 10px auto; max-width: 380px; padding: 12px; border-radius: 10px; font-size: 17px; font-weight: bold; background: #ecf0f1; color: #2c3e50; min-height: 24px; }
     .st-scan { background: #d6eaf8 !important; color: #1b4f72 !important; }
@@ -57,10 +57,10 @@
       <button id="btnOut" class="mode-btn out-btn" onclick="setMode('Out')">ছুটি (Out)</button>
     </div>
     <div class="manual-box">
-      <input type="text" id="manualIdInput" inputmode="numeric" placeholder="কার্ড বা আইডি নম্বর লিখুন...">
+      <input type="text" id="manualIdInput" inputmode="text" autocapitalize="characters" placeholder="আইডি লিখুন (যেমন: 1 বা T01)...">
       <button onclick="submitManualId()">হাজিরা দিন</button>
     </div>
-    <div id="statusBar">কার্ড স্ক্যান করুন অথবা নম্বর লিখুন...</div>
+    <div id="statusBar">কার্ড স্ক্যান করুন অথবা আইডি লিখুন...</div>
     <div id="reader"></div>
     <button class="cam-btn" onclick="switchCamera()">🔄 ক্যামেরা পরিবর্তন করুন</button>
   </div>
@@ -161,7 +161,7 @@
     });
 
     function submitManualId() {
-      const val = manualInput.value.trim();
+      const val = manualInput.value.trim().toUpperCase();
       if (!val) return;
       manualInput.value = "";
       manualInput.focus();
@@ -169,7 +169,7 @@
     }
 
     function processAttendance(rawId, inputType) {
-      const cleanId = rawId.trim();
+      const cleanId = rawId.trim().toUpperCase();
       if (!cleanId) return;
 
       const scanKey = `${cleanId}_${currentMode}`;
@@ -180,25 +180,26 @@
       if (hasAlreadyMarked(cleanId, currentMode)) {
         playBeep('warning');
         speakBangla(`এই সেশনে ${currentMode === 'In' ? 'হাজিরা' : 'ছুটি'} আগেই নেওয়া হয়েছে`);
-        setStatus('st-warn', `⚠️ নম্বর ${cleanId}: এই সেশনে ${currentMode === 'In' ? 'আগমন' : 'ছুটি'} আগেই নেওয়া হয়েছে!`);
+        setStatus('st-warn', `⚠️ আইডি ${cleanId}: এই সেশনে ${currentMode === 'In' ? 'আগমন' : 'ছুটি'} আগেই নেওয়া হয়েছে!`);
         return;
       }
 
       playBeep('scan');
-      setStatus('st-scan', `⏳ নম্বর ${cleanId} যাচাই হচ্ছে...`);
+      setStatus('st-scan', `⏳ আইডি ${cleanId} যাচাই হচ্ছে...`);
 
       fetch(`${SCRIPT_URL}?id=${encodeURIComponent(cleanId)}&mode=${currentMode}&type=${inputType}`)
         .then(res => res.json())
         .then(data => {
           if (data.success) {
-            markAttendanceInStorage(cleanId, (data.id || "").toString().trim(), currentMode);
+            markAttendanceInStorage(cleanId, (data.id || "").toString().trim().toUpperCase(), currentMode);
             playBeep('success');
+            const roleTag = data.designation ? ` (${data.designation})` : "";
             if (currentMode === 'In') {
               speakBangla(`খোশ আমদেদ ${data.name}`);
-              setStatus('st-success', `✅ খোশ আমদেদ, ${data.name} (${data.time})`);
+              setStatus('st-success', `✅ খোশ আমদেদ, ${data.name}${roleTag} (${data.time})`);
             } else {
               speakBangla(`ফি আমানিল্লাহ ${data.name}`);
-              setStatus('st-out', `👋 ফি আমানিল্লাহ, ${data.name} (${data.time})`);
+              setStatus('st-out', `👋 ফি আমানিল্লাহ, ${data.name}${roleTag} (${data.time})`);
             }
           } else {
             playBeep('warning');
