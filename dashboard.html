@@ -111,11 +111,50 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 18px 22px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .brand-title { font-size: 21px; font-weight: 700; }
     .brand-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+    /* ছাত্রছাত্রী বনাম শিক্ষকবৃন্দ সুইচার */
+    .entity-switcher {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+    }
+
+    .entity-btn {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .entity-btn:hover {
+      background: var(--bg-card-2);
+      color: var(--text-main);
+    }
+
+    .entity-btn.active {
+      background: linear-gradient(135deg, #0284c7, #10b981);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+    }
 
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .ctrl-input, .btn-action {
@@ -272,6 +311,7 @@
     .b-green { background: rgba(16, 185, 129, 0.16); color: #10b981; }
     .b-amber { background: rgba(245, 158, 11, 0.16); color: #f59e0b; }
     .b-rose { background: rgba(244, 63, 94, 0.16); color: #f43f5e; }
+    .b-blue { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
 
     .action-btns { display: inline-flex; gap: 6px; }
     .btn-wa, .btn-call {
@@ -304,7 +344,7 @@
     .status-msg { font-size: 13px; color: var(--text-muted); margin-top: 10px; }
     .empty-state { padding: 28px; text-align: center; color: var(--text-muted); font-size: 14px; }
 
-    /* Student Profile Modal */
+    /* Profile Modal */
     #studentModal {
       position: fixed;
       inset: 0;
@@ -368,13 +408,12 @@
       font-weight: 700;
     }
     .cal-p { background: rgba(16, 185, 129, 0.2); color: #10b981; }
-    .cal-a { background: rgba(244, 63, 94, 0.2); color: #f43f5e; }
 
     .print-header { display: none; }
 
     @media print {
       body { background: #fff !important; color: #000 !important; padding: 0; }
-      #pinOverlay, #studentModal, .controls, .tabs, .sub-filter-bar, .no-print, .action-btns { display: none !important; }
+      #pinOverlay, #studentModal, .entity-switcher, .controls, .tabs, .sub-filter-bar, .no-print, .action-btns { display: none !important; }
       #dashboardApp { display: block !important; max-width: 100%; }
       .print-header {
         display: block;
@@ -420,7 +459,7 @@
       <div class="controls">
         <input type="date" id="datePicker" class="ctrl-input" title="তারিখ নির্বাচন করুন">
         <input type="month" id="monthPicker" class="ctrl-input" title="মাস নির্বাচন করুন">
-        <input type="text" id="searchInput" class="ctrl-input" placeholder="নাম বা ID দিয়ে খুঁজুন...">
+        <input type="text" id="searchInput" class="ctrl-input" placeholder="নাম বা ID দিয়ে খুঁজুন...">
         <button type="button" class="btn-action btn-primary" onclick="loadDashboard()">↻ রিফ্রেশ</button>
         <button type="button" class="btn-action btn-print" onclick="printReport()">🖨️ প্রিন্ট / PDF</button>
         <button type="button" class="btn-action" id="themeToggle" onclick="toggleTheme()" title="থিম বদলান">☀️</button>
@@ -428,24 +467,34 @@
       </div>
     </div>
 
+    <!-- ছাত্রছাত্রী ও শিক্ষকবৃন্দ আলাদা করে দেখার বাটন -->
+    <div class="entity-switcher">
+      <button type="button" class="entity-btn active" id="entStudents" onclick="switchEntity('students')">
+        👨‍🎓 ছাত্রছাত্রী <span id="badgeStudentCount" style="font-size:12px; opacity:0.9;"></span>
+      </button>
+      <button type="button" class="entity-btn" id="entTeachers" onclick="switchEntity('teachers')">
+        👨‍🏫 শিক্ষকবৃন্দ <span id="badgeTeacherCount" style="font-size:12px; opacity:0.9;"></span>
+      </button>
+    </div>
+
     <div class="kpi-grid">
       <div class="kpi-card" style="--kpi-color: var(--accent-blue);">
-        <div class="kpi-label">মোট ছাত্রছাত্রী</div>
+        <div class="kpi-label" id="kpiTotalLabel">মোট ছাত্রছাত্রী</div>
         <div class="kpi-value" id="kpiTotal">-</div>
-        <div class="kpi-note">নিবন্ধিত শিক্ষার্থী</div>
+        <div class="kpi-note" id="kpiTotalNote">নিবন্ধিত শিক্ষার্থী</div>
       </div>
       <div class="kpi-card" style="--kpi-color: var(--accent-emerald);">
-        <div class="kpi-label">আজকের উপস্থিতি</div>
+        <div class="kpi-label" id="kpiPresentLabel">আজকের উপস্থিতি</div>
         <div class="kpi-value" id="kpiPresent">-</div>
         <div class="kpi-note" id="kpiSessionNote">সকাল ও বিকেল সেশন</div>
       </div>
       <div class="kpi-card" style="--kpi-color: var(--accent-rose);">
-        <div class="kpi-label">আজকের অনুপস্থিত</div>
+        <div class="kpi-label" id="kpiAbsentLabel">আজকের অনুপস্থিত</div>
         <div class="kpi-value" id="kpiAbsent">-</div>
-        <div class="kpi-note">আজ এখনো আসেনি</div>
+        <div class="kpi-note">উপস্থিতি পাওয়া যায়নি</div>
       </div>
       <div class="kpi-card" style="--kpi-color: var(--accent-violet);">
-        <div class="kpi-label">মাসিক গড় উপস্থিতি</div>
+        <div class="kpi-label">মাসিক গড় উপস্থিতি</div>
         <div class="kpi-value" id="kpiAvgRate">-%</div>
         <div class="kpi-note" id="kpiWorkingDays">কার্যদিবস: -</div>
       </div>
@@ -453,7 +502,7 @@
 
     <div class="panel">
       <div class="panel-header">
-        <div class="panel-title">📈 দৈনিক উপস্থিতি বনাম অনুপস্থিতি গ্রাফ</div>
+        <div class="panel-title" id="chartPanelTitle">📈 দৈনিক উপস্থিতি বনাম অনুপস্থিতি গ্রাফ</div>
       </div>
       <div style="height: 270px;">
         <canvas id="attendanceChart"></canvas>
@@ -465,7 +514,7 @@
         <button type="button" class="tab-btn active" data-tab="monthly" onclick="switchTab('monthly')">📋 মাসিক উপস্থিতি ও পার্সেন্টেজ</button>
         <button type="button" class="tab-btn" data-tab="present" onclick="switchTab('present')">✅ উপস্থিত তালিকা</button>
         <button type="button" class="tab-btn" data-tab="absent" onclick="switchTab('absent')">❌ অনুপস্থিত তালিকা</button>
-        <button type="button" class="tab-btn tab-alert" data-tab="alerts" onclick="switchTab('alerts')">🚨 অনিয়মিত (<৫০%)</button>
+        <button type="button" class="tab-btn tab-alert" data-tab="alerts" onclick="switchTab('alerts')">🚨 অনিয়মিত (<৫০%)</button>
         <button type="button" class="tab-btn tab-top" data-tab="top" onclick="switchTab('top')">🏆 সেরা উপস্থিতি (৯০%+)</button>
       </div>
 
@@ -481,12 +530,12 @@
     </div>
   </div>
 
-  <!-- Student Profile Modal -->
+  <!-- Profile Modal (ছাত্র ও শিক্ষক উভয়ের জন্য) -->
   <div id="studentModal" onclick="if(event.target===this) closeStudentModal()">
     <div class="modal-card">
       <div class="modal-head">
         <div>
-          <h3 id="mName" style="font-size:18px;">ছাত্রের নাম</h3>
+          <h3 id="mName" style="font-size:18px;">নাম</h3>
           <div id="mSub" style="font-size:12px; color:var(--text-muted); margin-top:3px;">ID: - | মোবাইল: -</div>
         </div>
         <button type="button" class="modal-close" onclick="closeStudentModal()">✕</button>
@@ -516,11 +565,11 @@
     const ADMIN_PIN = "2242";
 
     let dashData = null;
+    let currentEntity = "students"; // 'students' অথবা 'teachers'
     let activeTab = "monthly";
     let sessionFilter = "ALL";
     let chartInstance = null;
 
-    // Custom Chart.js plugin to draw values above bars
     const barValueLabels = {
       id: "barValueLabels",
       afterDatasetsDraw(chart) {
@@ -594,6 +643,25 @@
       loadDashboard();
     }
 
+    function switchEntity(entity) {
+      currentEntity = entity;
+      document.getElementById("entStudents").classList.toggle("active", entity === "students");
+      document.getElementById("entTeachers").classList.toggle("active", entity === "teachers");
+      if (dashData) {
+        renderKPIs();
+        renderChart();
+        renderCurrentTab();
+      }
+    }
+
+    function getActiveDataset() {
+      if (!dashData) return null;
+      if (currentEntity === "teachers" && dashData.teachersData) {
+        return dashData.teachersData;
+      }
+      return dashData;
+    }
+
     function loadDashboard() {
       const monthVal = document.getElementById("monthPicker").value;
       const dateVal = document.getElementById("datePicker").value;
@@ -603,36 +671,51 @@
         .then(res => res.json())
         .then(data => {
           if (!data.success) {
-            document.getElementById("statusMsg").innerText = "ত্রুটি: " + (data.message || "ডেটা পাওয়া যায়নি");
+            document.getElementById("statusMsg").innerText = "ত্রুটি: " + (data.message || "ডেটা পাওয়া যায়নি");
             return;
           }
           dashData = data;
+          const sCount = data.summary ? data.summary.totalStudents : 0;
+          const tCount = (data.teachersData && data.teachersData.summary) ? data.teachersData.summary.totalTeachers : 0;
+          document.getElementById("badgeStudentCount").innerText = `(${sCount})`;
+          document.getElementById("badgeTeacherCount").innerText = `(${tCount})`;
+
           renderKPIs();
           renderChart();
           renderCurrentTab();
           document.getElementById("statusMsg").innerText = "সর্বশেষ আপডেট: " + new Date().toLocaleTimeString("bn-BD");
         })
         .catch(() => {
-          document.getElementById("statusMsg").innerText = "নেটওয়ার্ক বা Apps Script অ্যাক্সেস সমস্যা! Apps Script ডিপ্লয়মেন্ট 'Anyone' সেট করা আছে কি না দেখুন।";
+          document.getElementById("statusMsg").innerText = "নেটওয়ার্ক বা Apps Script অ্যাক্সেস সমস্যা! Apps Script ডিপ্লয়মেন্ট 'Anyone' সেট করা আছে কি না দেখুন।";
         });
     }
 
     function renderKPIs() {
-      const s = dashData.summary;
-      document.getElementById("kpiTotal").innerText = s.totalStudents;
-      document.getElementById("kpiPresent").innerText = s.presentToday;
-      document.getElementById("kpiAbsent").innerText = s.absentToday;
-      document.getElementById("kpiAvgRate").innerText = s.avgMonthlyRate + "%";
-      document.getElementById("kpiSessionNote").innerText = `AM: ${s.amPresent} | PM: ${s.pmPresent}`;
-      document.getElementById("kpiWorkingDays").innerText = `কার্যদিবস: ${s.workingDays} দিন`;
+      const ds = getActiveDataset();
+      const s = ds.summary;
+      const isTeacher = (currentEntity === "teachers");
+
+      document.getElementById("kpiTotalLabel").innerText = isTeacher ? "মোট শিক্ষকবৃন্দ" : "মোট ছাত্রছাত্রী";
+      document.getElementById("kpiTotal").innerText = isTeacher ? (s.totalTeachers ?? 0) : (s.totalStudents ?? 0);
+      document.getElementById("kpiTotalNote").innerText = isTeacher ? "কর্মরত শিক্ষক" : "নিবন্ধিত শিক্ষার্থী";
+
+      document.getElementById("kpiPresent").innerText = s.presentToday ?? 0;
+      document.getElementById("kpiAbsent").innerText = s.absentToday ?? 0;
+      document.getElementById("kpiAvgRate").innerText = (s.avgMonthlyRate ?? 0) + "%";
+      document.getElementById("kpiSessionNote").innerText = `AM: ${s.amPresent ?? 0} | PM: ${s.pmPresent ?? 0}`;
+      document.getElementById("kpiWorkingDays").innerText = `কার্যদিবস: ${s.workingDays ?? 0} দিন`;
+      document.getElementById("chartPanelTitle").innerText = isTeacher
+        ? "📈 শিক্ষকবৃন্দের দৈনিক উপস্থিতি বনাম অনুপস্থিতি গ্রাফ"
+        : "📈 ছাত্রছাত্রীদের দৈনিক উপস্থিতি বনাম অনুপস্থিতি গ্রাফ";
       document.getElementById("metaInfo").innerText = `তারিখ: ${dashData.todayDate} | নির্বাচিত মাস: ${dashData.selectedMonth}`;
     }
 
     function renderChart() {
+      const ds = getActiveDataset();
       const ctx = document.getElementById("attendanceChart").getContext("2d");
-      const labels = dashData.dailyChart.map(d => String(d.date).slice(5));
-      const presentArr = dashData.dailyChart.map(d => d.present);
-      const absentArr = dashData.dailyChart.map(d => d.absent);
+      const labels = (ds.dailyChart || []).map(d => String(d.date).slice(5));
+      const presentArr = (ds.dailyChart || []).map(d => d.present);
+      const absentArr = (ds.dailyChart || []).map(d => d.absent);
       const isLight = document.body.classList.contains("light-mode");
       const tickColor = isLight ? "#475569" : "#94a3b8";
       const gridColor = isLight ? "rgba(15,23,42,0.08)" : "rgba(148,163,184,0.1)";
@@ -666,7 +749,7 @@
           plugins: { legend: { labels: { color: tickColor } } },
           scales: {
             x: { ticks: { color: tickColor }, grid: { color: gridColor } },
-            y: { beginAtZero: true, ticks: { color: tickColor }, grid: { color: gridColor } }
+            y: { beginAtZero: true, ticks: { color: tickColor, precision: 0 }, grid: { color: gridColor } }
           }
         }
       });
@@ -682,7 +765,10 @@
     function getContactButtons(name, mobile, customText) {
       const waNum = cleanMobile(mobile);
       if (!waNum) return `<span style="color:var(--text-muted); font-size:12px;">নম্বর নেই</span>`;
-      const msg = encodeURIComponent(customText || `আসসালামু আলাইকুম, আপনার সন্তান ${name} আজ (${dashData.todayDate}) আল-আবরার নূরানী মক্তবে অনুপস্থিত রয়েছে। অনুগ্রহ করে কারণ জানাবেন।`);
+      const defaultMsg = (currentEntity === "teachers")
+        ? `আসসালামু আলাইকুম মুহতারাম ${name}, আজ (${dashData.todayDate}) আল-আবরার নূরানী ফাউন্ডেশনে আপনার হাজিরা রেকর্ড হয়নি।`
+        : `আসসালামু আলাইকুম, আপনার সন্তান ${name} আজ (${dashData.todayDate}) আল-আবরার নূরানী মক্তবে অনুপস্থিত রয়েছে। অনুগ্রহ করে কারণ জানাবেন।`;
+      const msg = encodeURIComponent(customText || defaultMsg);
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       const waUrl = isMobile
         ? `https://wa.me/${waNum}?text=${msg}`
@@ -715,29 +801,34 @@
         monthly: "মাসিক উপস্থিতি ও পার্সেন্টেজ",
         present: "উপস্থিত তালিকা",
         absent: "অনুপস্থিত তালিকা",
-        alerts: "অনিয়মিত ছাত্র তালিকা (<৫০%)",
+        alerts: "অনিয়মিত তালিকা (<৫০%)",
         top: "সেরা উপস্থিতি তালিকা (৯০%+)"
       };
+      const entLabel = (currentEntity === "teachers") ? "শিক্ষকবৃন্দ" : "ছাত্রছাত্রী";
       document.getElementById("printMeta").innerText =
-        `রিপোর্ট: ${tabNames[activeTab] || ""} | তারিখ: ${dashData ? dashData.todayDate : ""} | মাস: ${dashData ? dashData.selectedMonth : ""}`;
+        `বিভাগ: ${entLabel} | রিপোর্ট: ${tabNames[activeTab] || ""} | তারিখ: ${dashData ? dashData.todayDate : ""} | মাস: ${dashData ? dashData.selectedMonth : ""}`;
       window.print();
     }
 
-    function openStudentModal(studentId) {
-      if (!dashData) return;
-      const st = dashData.monthlyReport.find(r => String(r.id) === String(studentId));
+    function openStudentModal(personId) {
+      const ds = getActiveDataset();
+      if (!ds) return;
+      const st = ds.monthlyReport.find(r => String(r.id) === String(personId));
       if (!st) return;
 
+      const isTeacher = (currentEntity === "teachers");
       document.getElementById("mName").innerText = st.name;
-      document.getElementById("mSub").innerText = `ID: ${st.id} | মোবাইল: ${st.mobile || "নেই"}`;
+      document.getElementById("mSub").innerText = isTeacher
+        ? `ID: ${st.id} | পদবি: ${st.designation || "-"} | মোবাইল: ${st.mobile || "নেই"}`
+        : `ID: ${st.id} | মোবাইল: ${st.mobile || "নেই"}`;
       document.getElementById("mPresent").innerText = `${st.presentDays} / ${st.workingDays}`;
       document.getElementById("mAbsent").innerText = `${st.absentDays} দিন`;
       document.getElementById("mRate").innerText = `${st.attendanceRate}%`;
 
-      const todayPresent = dashData.presentTodayList.find(p => String(p.id) === String(studentId));
+      const todayPresent = ds.presentTodayList.find(p => String(p.id) === String(personId));
       document.getElementById("mExtraInfo").innerHTML = todayPresent
-        ? `আজকের অবস্থা: <span class="badge b-green">উপস্থিত (${todayPresent.sessions || "In"})</span>`
-        : `আজকের অবস্থা: <span class="badge b-rose">অনুপস্থিত</span>`;
+        ? `নির্বাচিত দিনের অবস্থা: <span class="badge b-green">উপস্থিত (${todayPresent.sessions || "In"})</span>`
+        : `নির্বাচিত দিনের অবস্থা: <span class="badge b-rose">অনুপস্থিত</span>`;
 
       const calEl = document.getElementById("mCalendar");
       if (Array.isArray(st.presentDates) && st.presentDates.length > 0) {
@@ -746,7 +837,9 @@
         calEl.innerHTML = "";
       }
 
-      const waMsg = `আসসালামু আলাইকুম, আপনার সন্তান ${st.name}-এর এই মাসের (${dashData.selectedMonth}) উপস্থিতির হার ${st.attendanceRate}% (${st.presentDays}/${st.workingDays} দিন)।`;
+      const waMsg = isTeacher
+        ? `আসসালামু আলাইকুম মুহতারাম ${st.name}, এই মাসে (${dashData.selectedMonth}) আপনার উপস্থিতির হার ${st.attendanceRate}% (${st.presentDays}/${st.workingDays} দিন)।`
+        : `আসসালামু আলাইকুম, আপনার সন্তান ${st.name}-এর এই মাসের (${dashData.selectedMonth}) উপস্থিতির হার ${st.attendanceRate}% (${st.presentDays}/${st.workingDays} দিন)।`;
       document.getElementById("mActions").innerHTML = getContactButtons(st.name, st.mobile, waMsg);
       document.getElementById("studentModal").style.display = "flex";
     }
@@ -756,12 +849,16 @@
     }
 
     function renderMonthlyTable(list, showAction) {
-      if (list.length === 0) return `<div class="empty-state">এই তালিকায় কোনো ছাত্রছাত্রী পাওয়া যায়নি।</div>`;
+      const isTeacher = (currentEntity === "teachers");
+      const emptyLabel = isTeacher ? "এই তালিকায় কোনো শিক্ষক পাওয়া যায়নি।" : "এই তালিকায় কোনো ছাত্রছাত্রী পাওয়া যায়নি।";
+      if (list.length === 0) return `<div class="empty-state">${emptyLabel}</div>`;
+
       let html = `<table>
         <thead>
           <tr>
             <th>ID</th>
             <th>নাম (বিস্তারিত দেখতে ক্লিক করুন)</th>
+            ${isTeacher ? `<th>পদবি</th>` : ""}
             <th>উপস্থিত দিন</th>
             <th>অনুপস্থিত দিন</th>
             <th>উপস্থিতি %</th>
@@ -773,10 +870,13 @@
 
       list.forEach(r => {
         const color = r.attendanceRate >= 75 ? "#10b981" : (r.attendanceRate >= 50 ? "#f59e0b" : "#f43f5e");
-        const alertMsg = `আসসালামু আলাইকুম, আপনার সন্তান ${r.name}-এর এই মাসের উপস্থিতি মাত্র ${r.attendanceRate}% (${r.presentDays}/${r.workingDays} দিন)। অনুগ্রহ করে নিয়মিত মক্তবে পাঠানোর চেষ্টা করবেন।`;
+        const alertMsg = isTeacher
+          ? `আসসালামু আলাইকুম মুহতারাম ${r.name}, এই মাসে আপনার উপস্থিতির হার ${r.attendanceRate}% (${r.presentDays}/${r.workingDays} দিন)।`
+          : `আসসালামু আলাইকুম, আপনার সন্তান ${r.name}-এর এই মাসের উপস্থিতি মাত্র ${r.attendanceRate}% (${r.presentDays}/${r.workingDays} দিন)। অনুগ্রহ করে নিয়মিত মক্তবে পাঠানোর চেষ্টা করবেন।`;
         html += `<tr>
-          <td>${r.id}</td>
+          <td><strong>${r.id}</strong></td>
           <td><span class="student-link" onclick="openStudentModal('${String(r.id).replace(/'/g, "\\'")}')">${r.name}</span></td>
+          ${isTeacher ? `<td><span class="badge b-blue">${r.designation || "-"}</span></td>` : ""}
           <td><span class="badge b-green">${r.presentDays} / ${r.workingDays}</span></td>
           <td><span class="badge ${r.absentDays > 0 ? 'b-rose' : 'b-green'}">${r.absentDays} দিন</span></td>
           <td>
@@ -793,25 +893,30 @@
     }
 
     function renderCurrentTab() {
-      if (!dashData) return;
+      const ds = getActiveDataset();
+      if (!ds) return;
+      const isTeacher = (currentEntity === "teachers");
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const container = document.getElementById("tabContent");
-      const matchQuery = r => String(r.id || "").toLowerCase().includes(q) || String(r.name || "").toLowerCase().includes(q);
+      const matchQuery = r =>
+        String(r.id || "").toLowerCase().includes(q) ||
+        String(r.name || "").toLowerCase().includes(q) ||
+        String(r.designation || "").toLowerCase().includes(q);
 
       if (activeTab === "monthly") {
-        container.innerHTML = renderMonthlyTable(dashData.monthlyReport.filter(matchQuery), false);
+        container.innerHTML = renderMonthlyTable((ds.monthlyReport || []).filter(matchQuery), false);
       } else if (activeTab === "alerts") {
-        const list = dashData.monthlyReport
+        const list = (ds.monthlyReport || [])
           .filter(r => r.attendanceRate < 50 && matchQuery(r))
           .sort((a, b) => a.attendanceRate - b.attendanceRate);
         container.innerHTML = renderMonthlyTable(list, true);
       } else if (activeTab === "top") {
-        const list = dashData.monthlyReport
+        const list = (ds.monthlyReport || [])
           .filter(r => r.attendanceRate >= 90 && matchQuery(r))
           .sort((a, b) => b.attendanceRate - a.attendanceRate);
         container.innerHTML = renderMonthlyTable(list, false);
       } else if (activeTab === "present") {
-        let list = dashData.presentTodayList.filter(matchQuery);
+        let list = (ds.presentTodayList || []).filter(matchQuery);
         if (sessionFilter === "AM") {
           list = list.filter(r => String(r.sessions || "").toUpperCase().includes("AM") || (r.amIn && r.amIn !== "-"));
         } else if (sessionFilter === "PM") {
@@ -819,7 +924,7 @@
         }
 
         if (list.length === 0) {
-          container.innerHTML = `<div class="empty-state">এই ফিল্টারে কোনো উপস্থিত ছাত্র পাওয়া যায়নি।</div>`;
+          container.innerHTML = `<div class="empty-state">এই ফিল্টারে কোনো উপস্থিত ${isTeacher ? "শিক্ষক" : "ছাত্র"} পাওয়া যায়নি।</div>`;
           return;
         }
 
@@ -828,6 +933,7 @@
             <tr>
               <th>ID</th>
               <th>নাম</th>
+              ${isTeacher ? `<th>পদবি</th>` : ""}
               <th>সেশন</th>
               <th>AM In / Out</th>
               <th>PM In / Out</th>
@@ -838,8 +944,9 @@
 
         list.forEach(r => {
           html += `<tr>
-            <td>${r.id}</td>
+            <td><strong>${r.id}</strong></td>
             <td><span class="student-link" onclick="openStudentModal('${String(r.id).replace(/'/g, "\\'")}')">${r.name}</span></td>
+            ${isTeacher ? `<td><span class="badge b-blue">${r.designation || "-"}</span></td>` : ""}
             <td><span class="badge b-amber">${r.sessions}</span></td>
             <td>${r.amIn} / ${r.amOut}</td>
             <td>${r.pmIn} / ${r.pmOut}</td>
@@ -850,9 +957,9 @@
         html += `</tbody></table>`;
         container.innerHTML = html;
       } else {
-        const list = dashData.absentTodayList.filter(matchQuery);
+        const list = (ds.absentTodayList || []).filter(matchQuery);
         if (list.length === 0) {
-          container.innerHTML = `<div class="empty-state">আজ কোনো ছাত্র অনুপস্থিত নেই!</div>`;
+          container.innerHTML = `<div class="empty-state">নির্বাচিত দিনে কোনো ${isTeacher ? "শিক্ষক" : "ছাত্র"} অনুপস্থিত নেই!</div>`;
           return;
         }
 
@@ -861,19 +968,19 @@
             <tr>
               <th>ID</th>
               <th>নাম</th>
-              <th>কার্ড নং</th>
+              <th>${isTeacher ? "পদবি" : "কার্ড নং"}</th>
               <th>মোবাইল</th>
               <th>অবস্থা</th>
-              <th class="no-print">অভিভাবককে মেসেজ</th>
+              <th class="no-print">${isTeacher ? "যোগাযোগ" : "অভিভাবককে মেসেজ"}</th>
             </tr>
           </thead>
           <tbody>`;
 
         list.forEach(r => {
           html += `<tr>
-            <td>${r.id}</td>
+            <td><strong>${r.id}</strong></td>
             <td><span class="student-link" onclick="openStudentModal('${String(r.id).replace(/'/g, "\\'")}')">${r.name}</span></td>
-            <td>${r.cardNo || "-"}</td>
+            <td>${isTeacher ? `<span class="badge b-blue">${r.designation || "-"}</span>` : (r.cardNo || "-")}</td>
             <td>${r.mobile || "-"}</td>
             <td><span class="badge b-rose">অনুপস্থিত</span></td>
             <td class="no-print">${getContactButtons(r.name, r.mobile)}</td>
