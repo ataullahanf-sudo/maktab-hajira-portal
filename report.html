@@ -612,12 +612,12 @@
     };
 
     function escapeHtml(val) {
-      return String(val == null ? "" : val)
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """)
-        .replace(/'/g, "'");
+      const div = document.createElement("div");
+      div.textContent = (val == null ? "" : String(val));
+      const amp = String.fromCharCode(38);
+      return div.innerHTML
+        .split('"').join(amp + "quot;")
+        .split("'").join(amp + "#39;");
     }
 
     function toBn(n) {
@@ -649,16 +649,16 @@
       document.getElementById("loginPin").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
       document.getElementById("loginTid").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("loginPin").focus(); });
 
-      const saved = localStorage.getItem(AUTH_STORAGE_KEY);
-      if (saved) {
-        try {
+      try {
+        const saved = localStorage.getItem(AUTH_STORAGE_KEY);
+        if (saved) {
           authTeacher = JSON.parse(saved);
           if (authTeacher && authTeacher.id && authTeacher.pin) {
             enterApp();
             return;
           }
-        } catch (e) {}
-      }
+        }
+      } catch (e) {}
       document.getElementById("loginScreen").style.display = "flex";
     })();
 
@@ -692,7 +692,9 @@
             designation: data.teacher.designation,
             pin: pin
           };
-          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authTeacher));
+          try {
+            localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authTeacher));
+          } catch (e) {}
           enterApp();
         })
         .catch(() => {
@@ -704,7 +706,7 @@
 
     function doLogout() {
       if (!confirm("আপনি কি লগআউট করতে চান?")) return;
-      localStorage.removeItem(AUTH_STORAGE_KEY);
+      try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (e) {}
       authTeacher = null;
       allStudents = [];
       document.getElementById("appScreen").style.display = "none";
@@ -728,7 +730,7 @@
         .then(data => {
           if (!data.success) {
             if (data.authFailed) {
-              localStorage.removeItem(AUTH_STORAGE_KEY);
+              try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (e) {}
               document.getElementById("appScreen").style.display = "none";
               document.getElementById("loginScreen").style.display = "flex";
               document.getElementById("loginErr").innerText = data.message;
@@ -1165,7 +1167,6 @@
     }
 
     function pickQuality(q) {
-      // ইনপুট ফিল্ডের লেখা যেন মুছে না যায় সেজন্য শুধু বাটনের ক্লাস আপডেট করা হচ্ছে
       wizard.quality = q;
       document.querySelectorAll(".q-chip").forEach(btn => {
         btn.classList.toggle("active", btn.innerText.includes(q));
