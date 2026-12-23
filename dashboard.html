@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>আল-আবরার নূরানী ফাউন্ডেশন — হাজিরা অ্যানালিটিক্স ড্যাশবোর্ড</title>
+  <title>আল-আবরার নূরানী ফাউন্ডেশন — হাজিরা ও পড়ার রিপোর্ট ড্যাশবোর্ড</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
@@ -99,7 +99,7 @@
 
     .pin-err { color: var(--accent-rose); font-size: 13px; margin-top: 10px; display: none; }
 
-    #dashboardApp { display: none; max-width: 1340px; margin: 0 auto; }
+    #dashboardApp { display: none; max-width: 1360px; margin: 0 auto; }
 
     .topbar {
       display: flex;
@@ -117,9 +117,9 @@
     .brand-title { font-size: 21px; font-weight: 700; }
     .brand-sub { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
 
-    /* ছাত্রছাত্রী বনাম শিক্ষকবৃন্দ সুইচার */
     .entity-switcher {
       display: flex;
+      flex-wrap: wrap;
       gap: 10px;
       margin-bottom: 16px;
       background: var(--bg-card);
@@ -130,6 +130,7 @@
 
     .entity-btn {
       flex: 1;
+      min-width: 150px;
       padding: 11px 16px;
       border-radius: 10px;
       border: 1px solid transparent;
@@ -154,6 +155,11 @@
       background: linear-gradient(135deg, #0284c7, #10b981);
       color: #ffffff;
       box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+    }
+
+    .entity-btn.reading-btn.active {
+      background: linear-gradient(135deg, #059669, #d97706);
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.28);
     }
 
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -289,7 +295,9 @@
       text-align: left;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
+      vertical-align: middle;
     }
+    td.wrap-cell { white-space: normal; min-width: 140px; max-width: 240px; line-height: 1.4; }
     th { color: var(--text-muted); font-weight: 700; background: var(--table-head); }
     tr:hover td { background: var(--row-hover); }
 
@@ -312,9 +320,10 @@
     .b-amber { background: rgba(245, 158, 11, 0.16); color: #f59e0b; }
     .b-rose { background: rgba(244, 63, 94, 0.16); color: #f43f5e; }
     .b-blue { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+    .b-violet { background: rgba(167, 139, 250, 0.16); color: #a78bfa; }
 
     .action-btns { display: inline-flex; gap: 6px; }
-    .btn-wa, .btn-call {
+    .btn-wa, .btn-call, .btn-mini {
       padding: 5px 10px;
       border-radius: 8px;
       font-size: 12px;
@@ -323,11 +332,14 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      cursor: pointer;
     }
     .btn-wa { background: rgba(16, 185, 129, 0.18); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.35); }
     .btn-wa:hover { background: #10b981; color: #fff; }
     .btn-call { background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
     .btn-call:hover { background: #0284c7; color: #fff; }
+    .btn-mini { background: rgba(167, 139, 250, 0.16); color: var(--accent-violet); border: 1px solid rgba(167, 139, 250, 0.35); }
+    .btn-mini:hover { background: #7c3aed; color: #fff; }
 
     .pct-bar-bg {
       width: 100px;
@@ -353,22 +365,61 @@
       align-items: center;
       justify-content: center;
       z-index: 9998;
-      padding: 16px;
+      padding: 14px;
     }
     .modal-card {
       width: 100%;
-      max-width: 460px;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 22px;
+      padding: 20px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     }
     .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 16px;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-profile-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .photo-box {
+      width: 78px;
+      height: 96px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--bg-card-2);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 11px;
+      text-align: center;
+      padding: 4px;
+    }
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+    .photo-placeholder-icon {
+      font-size: 24px;
+      line-height: 1;
+      margin-bottom: 4px;
+      opacity: 0.7;
     }
     .modal-close {
       background: var(--bg-card-2);
@@ -379,18 +430,35 @@
       cursor: pointer;
       font-size: 15px;
       font-weight: 700;
+      flex-shrink: 0;
     }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+    .d-item { min-width: 0; }
+    .d-full { grid-column: 1 / -1; }
+    .d-lbl { color: var(--text-muted); font-size: 11px; margin-bottom: 2px; }
+    .d-val { color: var(--text-main); font-weight: 600; word-break: break-word; }
+
     .modal-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin: 14px 0;
+      margin: 12px 0;
     }
     .m-stat {
       background: var(--bg-card-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 8px;
+      padding: 11px 8px;
       text-align: center;
     }
     .m-stat-val { font-size: 20px; font-weight: 800; }
@@ -410,7 +478,41 @@
     .cal-p { background: rgba(16, 185, 129, 0.2); color: #10b981; }
     .cal-a { background: rgba(244, 63, 94, 0.2); color: #f43f5e; }
 
+    .m-reading-box {
+      margin-top: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+    .m-reading-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-emerald);
+      margin-bottom: 8px;
+    }
+    .m-rep-item {
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .m-rep-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .m-rep-sub { color: var(--text-muted); margin-top: 3px; }
+
     .print-header { display: none; }
+
+    @media (max-width: 480px) {
+      .detail-grid { grid-template-columns: 1fr; }
+      .entity-btn { min-width: 100%; }
+    }
 
     @media print {
       body { background: #fff !important; color: #000 !important; padding: 0; }
@@ -432,6 +534,7 @@
       th { background: #e2e8f0 !important; color: #000 !important; }
       td, .kpi-label, .kpi-note, .brand-sub { color: #000 !important; }
       .student-link { color: #000 !important; text-decoration: none !important; }
+      td.wrap-cell { max-width: none; }
     }
   </style>
 </head>
@@ -439,7 +542,7 @@
   <div id="pinOverlay">
     <div class="pin-box">
       <h2>🔒 ব্যক্তিগত ড্যাশবোর্ড লক</h2>
-      <p>হাজিরা ও পার্সেন্টেজ দেখতে গোপন PIN দিন</p>
+      <p>হাজিরা ও পড়ার রিপোর্ট দেখতে গোপন PIN দিন</p>
       <input type="password" id="pinInput" maxlength="6" inputmode="numeric" placeholder="••••" autofocus>
       <button type="button" onclick="verifyPin()">ড্যাশবোর্ড খুলুন</button>
       <div id="pinErr" class="pin-err">ভুল PIN! আবার চেষ্টা করুন।</div>
@@ -448,27 +551,28 @@
 
   <div id="dashboardApp">
     <div class="print-header">
-      <h2>আল-আবরার নূরানী ফাউন্ডেশন — হাজিরা রিপোর্ট</h2>
+      <h2>আল-আবরার নূরানী ফাউন্ডেশন — হাজিরা ও পড়ার রিপোর্ট</h2>
       <p id="printMeta"></p>
     </div>
 
     <div class="topbar">
       <div>
-        <div class="brand-title">📊 হাজিরা অ্যানালিটিক্স ও পার্সেন্টেজ ড্যাশবোর্ড</div>
+        <div class="brand-title">📊 হাজিরা অ্যানালিটিক্স ও ডেইলি রিপোর্ট ড্যাশবোর্ড</div>
         <div class="brand-sub" id="metaInfo">ডেটা লোড হচ্ছে...</div>
       </div>
       <div class="controls">
         <input type="date" id="datePicker" class="ctrl-input" title="তারিখ নির্বাচন করুন">
         <input type="month" id="monthPicker" class="ctrl-input" title="মাস নির্বাচন করুন">
-        <input type="text" id="searchInput" class="ctrl-input" placeholder="নাম বা ID দিয়ে খুঁজুন...">
-        <button type="button" class="btn-action btn-primary" onclick="loadDashboard()">↻ রিফ্রেশ</button>
+        <input type="text" id="searchInput" class="ctrl-input" placeholder="নাম, ID বা সূরা খুঁজুন...">
+        <button type="button" class="btn-action btn-primary" onclick="refreshAll()">↻ রিফ্রেশ</button>
         <button type="button" class="btn-action btn-print" onclick="printReport()">🖨️ প্রিন্ট / PDF</button>
         <button type="button" class="btn-action" id="themeToggle" onclick="toggleTheme()" title="থিম বদলান">☀️</button>
+        <a href="report.html" class="btn-action">📚 রিপোর্ট এন্ট্রি</a>
         <a href="index.html" class="btn-action">📷 স্ক্যানার</a>
       </div>
     </div>
 
-    <!-- ছাত্রছাত্রী ও শিক্ষকবৃন্দ আলাদা করে দেখার বাটন -->
+    <!-- ৩টি প্রধান বিভাগ বাটন -->
     <div class="entity-switcher">
       <button type="button" class="entity-btn active" id="entStudents" onclick="switchEntity('students')">
         👨‍🎓 ছাত্রছাত্রী <span id="badgeStudentCount" style="font-size:12px; opacity:0.9;"></span>
@@ -476,72 +580,145 @@
       <button type="button" class="entity-btn" id="entTeachers" onclick="switchEntity('teachers')">
         👨‍🏫 শিক্ষকবৃন্দ <span id="badgeTeacherCount" style="font-size:12px; opacity:0.9;"></span>
       </button>
+      <button type="button" class="entity-btn reading-btn" id="entReading" onclick="switchEntity('reading')">
+        📚 ডেইলি রিপোর্ট <span id="badgeReadingCount" style="font-size:12px; opacity:0.9;"></span>
+      </button>
     </div>
 
-    <div class="kpi-grid">
-      <div class="kpi-card" style="--kpi-color: var(--accent-blue);">
-        <div class="kpi-label" id="kpiTotalLabel">মোট ছাত্রছাত্রী</div>
-        <div class="kpi-value" id="kpiTotal">-</div>
-        <div class="kpi-note" id="kpiTotalNote">নিবন্ধিত শিক্ষার্থী</div>
+    <!-- বিভাগ ১ ও ২: হাজিরা (ছাত্রছাত্রী ও শিক্ষকবৃন্দ) -->
+    <div id="attendanceSection">
+      <div class="kpi-grid">
+        <div class="kpi-card" style="--kpi-color: var(--accent-blue);">
+          <div class="kpi-label" id="kpiTotalLabel">মোট ছাত্রছাত্রী</div>
+          <div class="kpi-value" id="kpiTotal">-</div>
+          <div class="kpi-note" id="kpiTotalNote">নিবন্ধিত শিক্ষার্থী</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color: var(--accent-emerald);">
+          <div class="kpi-label" id="kpiPresentLabel">আজকের উপস্থিতি</div>
+          <div class="kpi-value" id="kpiPresent">-</div>
+          <div class="kpi-note" id="kpiSessionNote">সকাল ও বিকেল সেশন</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color: var(--accent-rose);">
+          <div class="kpi-label" id="kpiAbsentLabel">আজকের অনুপস্থিত</div>
+          <div class="kpi-value" id="kpiAbsent">-</div>
+          <div class="kpi-note">উপস্থিতি পাওয়া যায়নি</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color: var(--accent-violet);">
+          <div class="kpi-label">মাসিক গড় উপস্থিতি</div>
+          <div class="kpi-value" id="kpiAvgRate">-%</div>
+          <div class="kpi-note" id="kpiWorkingDays">কার্যদিবস: -</div>
+        </div>
       </div>
-      <div class="kpi-card" style="--kpi-color: var(--accent-emerald);">
-        <div class="kpi-label" id="kpiPresentLabel">আজকের উপস্থিতি</div>
-        <div class="kpi-value" id="kpiPresent">-</div>
-        <div class="kpi-note" id="kpiSessionNote">সকাল ও বিকেল সেশন</div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title" id="chartPanelTitle">📈 দৈনিক উপস্থিতি বনাম অনুপস্থিতি গ্রাফ</div>
+        </div>
+        <div style="height: 270px;">
+          <canvas id="attendanceChart"></canvas>
+        </div>
       </div>
-      <div class="kpi-card" style="--kpi-color: var(--accent-rose);">
-        <div class="kpi-label" id="kpiAbsentLabel">আজকের অনুপস্থিত</div>
-        <div class="kpi-value" id="kpiAbsent">-</div>
-        <div class="kpi-note">উপস্থিতি পাওয়া যায়নি</div>
-      </div>
-      <div class="kpi-card" style="--kpi-color: var(--accent-violet);">
-        <div class="kpi-label">মাসিক গড় উপস্থিতি</div>
-        <div class="kpi-value" id="kpiAvgRate">-%</div>
-        <div class="kpi-note" id="kpiWorkingDays">কার্যদিবস: -</div>
+
+      <div class="panel">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="monthly" onclick="switchTab('monthly')">📋 মাসিক উপস্থিতি ও পার্সেন্টেজ</button>
+          <button type="button" class="tab-btn" data-tab="present" onclick="switchTab('present')">✅ উপস্থিত তালিকা</button>
+          <button type="button" class="tab-btn" data-tab="absent" onclick="switchTab('absent')">❌ অনুপস্থিত তালিকা</button>
+          <button type="button" class="tab-btn tab-alert" data-tab="alerts" onclick="switchTab('alerts')">🚨 অনিয়মিত (৫০%-এর কম)</button>
+          <button type="button" class="tab-btn tab-top" data-tab="top" onclick="switchTab('top')">🏆 সেরা উপস্থিতি (৯০%+)</button>
+        </div>
+
+        <div id="sessionFilterBar" class="sub-filter-bar" style="display: none;">
+          <span style="font-size:12px; color:var(--text-muted); font-weight:600;">সেশন ফিল্টার:</span>
+          <button type="button" class="filter-chip active" data-session="ALL" onclick="setSessionFilter('ALL')">সকল</button>
+          <button type="button" class="filter-chip" data-session="AM" onclick="setSessionFilter('AM')">🌅 সকাল (AM)</button>
+          <button type="button" class="filter-chip" data-session="PM" onclick="setSessionFilter('PM')">🌇 বিকেল (PM)</button>
+        </div>
+
+        <div id="tabContent" class="table-wrap"></div>
+        <div id="statusMsg" class="status-msg"></div>
       </div>
     </div>
 
-    <div class="panel">
-      <div class="panel-header">
-        <div class="panel-title" id="chartPanelTitle">📈 দৈনিক উপস্থিতি বনাম অনুপস্থিতি গ্রাফ</div>
+    <!-- বিভাগ ৩: ডেইলি পড়ার রিপোর্ট -->
+    <div id="readingSection" style="display: none;">
+      <div class="kpi-grid">
+        <div class="kpi-card" style="--kpi-color: var(--accent-emerald);">
+          <div class="kpi-label">মোট জমা রিপোর্ট</div>
+          <div class="kpi-value" id="rKpiTotalReports">-</div>
+          <div class="kpi-note" id="rKpiDateNote">নির্বাচিত তারিখের রিপোর্ট</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color: var(--accent-blue);">
+          <div class="kpi-label">রিপোর্ট সম্পন্ন ছাত্র</div>
+          <div class="kpi-value" id="rKpiStudentsReported">-</div>
+          <div class="kpi-note" id="rKpiPresentNote">ঐ দিন উপস্থিত: -</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color: var(--accent-rose);">
+          <div class="kpi-label">উপস্থিত কিন্তু বাকি</div>
+          <div class="kpi-value" id="rKpiPending">-</div>
+          <div class="kpi-note">রিপোর্ট এখনো জমা পড়েনি</div>
+        </div>
+        <div class="kpi-card" style="--kpi-color: var(--accent-amber);">
+          <div class="kpi-label">সক্রিয় শিক্ষক</div>
+          <div class="kpi-value" id="rKpiTeachers">-</div>
+          <div class="kpi-note">যারা রিপোর্ট জমা দিয়েছেন</div>
+        </div>
       </div>
-      <div style="height: 270px;">
-        <canvas id="attendanceChart"></canvas>
-      </div>
-    </div>
 
-    <div class="panel">
-      <div class="tabs">
-        <button type="button" class="tab-btn active" data-tab="monthly" onclick="switchTab('monthly')">📋 মাসিক উপস্থিতি ও পার্সেন্টেজ</button>
-        <button type="button" class="tab-btn" data-tab="present" onclick="switchTab('present')">✅ উপস্থিত তালিকা</button>
-        <button type="button" class="tab-btn" data-tab="absent" onclick="switchTab('absent')">❌ অনুপস্থিত তালিকা</button>
-        <button type="button" class="tab-btn tab-alert" data-tab="alerts" onclick="switchTab('alerts')">🚨 অনিয়মিত (<৫০%)</button>
-        <button type="button" class="tab-btn tab-top" data-tab="top" onclick="switchTab('top')">🏆 সেরা উপস্থিতি (৯০%+)</button>
-      </div>
+      <div class="panel">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-rtab="all" onclick="switchReadingTab('all')">
+            📋 আজকের সব রিপোর্ট <span id="rtabAllCount"></span>
+          </button>
+          <button type="button" class="tab-btn tab-alert" data-rtab="pending" onclick="switchReadingTab('pending')">
+            ⏳ উপস্থিত কিন্তু বাকি <span id="rtabPendingCount"></span>
+          </button>
+          <button type="button" class="tab-btn tab-top" data-rtab="teachers" onclick="switchReadingTab('teachers')">
+            👨‍🏫 শিক্ষকভিত্তিক হিসাব <span id="rtabTeacherCount"></span>
+          </button>
+        </div>
 
-      <div id="sessionFilterBar" class="sub-filter-bar" style="display: none;">
-        <span style="font-size:12px; color:var(--text-muted); font-weight:600;">সেশন ফিল্টার:</span>
-        <button type="button" class="filter-chip active" data-session="ALL" onclick="setSessionFilter('ALL')">সকল</button>
-        <button type="button" class="filter-chip" data-session="AM" onclick="setSessionFilter('AM')">🌅 সকাল (AM)</button>
-        <button type="button" class="filter-chip" data-session="PM" onclick="setSessionFilter('PM')">🌇 বিকেল (PM)</button>
-      </div>
+        <div id="readingFilterBar" class="sub-filter-bar">
+          <select id="readingCatFilter" class="ctrl-input" onchange="onReadingFilterChange()">
+            <option value="ALL">সকল ক্যাটাগরি</option>
+          </select>
+          <select id="readingModeFilter" class="ctrl-input" onchange="onReadingFilterChange()">
+            <option value="ALL">সকল ধরন</option>
+            <option value="হিফজ">হিফজ</option>
+            <option value="নাজেরা">নাজেরা</option>
+          </select>
+          <select id="readingTeacherFilter" class="ctrl-input" onchange="onReadingFilterChange()">
+            <option value="ALL">সকল শিক্ষক</option>
+          </select>
+          <button type="button" class="btn-action" onclick="resetReadingFilters()">ফিল্টার রিসেট</button>
+        </div>
 
-      <div id="tabContent" class="table-wrap"></div>
-      <div id="statusMsg" class="status-msg"></div>
+        <div id="readingTabContent" class="table-wrap"></div>
+        <div id="readingStatusMsg" class="status-msg"></div>
+      </div>
     </div>
   </div>
 
-  <!-- Profile Modal (ছাত্র ও শিক্ষক উভয়ের জন্য) -->
+  <!-- Profile Modal (পাসপোর্ট ফটো, বিবরণ, হাজিরা ও পড়ার ইতিহাসসহ) -->
   <div id="studentModal" onclick="if(event.target===this) closeStudentModal()">
     <div class="modal-card">
       <div class="modal-head">
-        <div>
-          <h3 id="mName" style="font-size:18px;">নাম</h3>
-          <div id="mSub" style="font-size:12px; color:var(--text-muted); margin-top:3px;">ID: - | মোবাইল: -</div>
+        <div class="modal-profile-wrap">
+          <div id="mPhotoBox" class="photo-box">
+            <div class="photo-placeholder-icon">👤</div>
+            <span>ফটো নেই</span>
+          </div>
+          <div style="min-width:0;">
+            <h3 id="mName" style="font-size:19px; line-height:1.25;">নাম</h3>
+            <div id="mSub" style="font-size:12px; color:var(--text-muted); margin-top:4px; line-height:1.45;">ID: - | মোবাইল: -</div>
+          </div>
         </div>
         <button type="button" class="modal-close" onclick="closeStudentModal()">✕</button>
       </div>
-      <div class="modal-stats">
+
+      <div id="mDetailsBox" class="detail-grid" style="display:none;"></div>
+
+      <div class="modal-stats" id="mStatsGrid">
         <div class="m-stat">
           <div class="m-stat-val" id="mPresent" style="color:var(--accent-emerald);">-</div>
           <div class="m-stat-lbl">উপস্থিত দিন</div>
@@ -555,9 +732,16 @@
           <div class="m-stat-lbl">উপস্থিতির হার</div>
         </div>
       </div>
+
       <div id="mExtraInfo" style="margin-top:10px; font-size:13px; color:var(--text-muted);"></div>
       <div id="mCalendar" class="cal-grid"></div>
-      <div id="mActions" style="margin-top:18px; display:flex; gap:10px; justify-content:flex-end;"></div>
+
+      <div id="mReadingBox" class="m-reading-box" style="display:none;">
+        <div class="m-reading-title">📚 সাম্প্রতিক পড়ার রিপোর্ট</div>
+        <div id="mReadingList"></div>
+      </div>
+
+      <div id="mActions" style="margin-top:16px; display:flex; gap:10px; justify-content:flex-end;"></div>
     </div>
   </div>
 
@@ -565,11 +749,50 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxun6ajQJK2DtCQwMvoHPR1fNGw368QROJWP4uH4a6z6wIymU_IW7pN3Kj3eNvNqS3mdA/exec";
     const ADMIN_PIN = "2242";
 
+    const DEFAULT_CATEGORIES = [
+      "নূরানী কায়দা",
+      "নামাজের দোয়া সমূহ",
+      "আম্মা পারা",
+      "১ম পারা (আলিফ-লাম-মীম)",
+      "২৯তম পারা",
+      "কোরআন শরীফ (পারা ২–২৮)"
+    ];
+
     let dashData = null;
-    let currentEntity = "students"; // 'students' অথবা 'teachers'
+    let readingData = null;
+    let currentEntity = "students";
     let activeTab = "monthly";
+    let activeReadingTab = "all";
     let sessionFilter = "ALL";
+    let readingCatFilter = "ALL";
+    let readingModeFilter = "ALL";
+    let readingTeacherFilter = "ALL";
     let chartInstance = null;
+    const photoCache = {};
+    let activeModalPersonId = null;
+    let dashReqSeq = 0;
+    let readingReqSeq = 0;
+
+    // কপি-পেস্টে entity এরর এড়াতে নিরাপদ escapeHtml ফাংশন
+    function escapeHtml(val) {
+      const div = document.createElement("div");
+      div.textContent = (val == null ? "" : String(val));
+      const amp = String.fromCharCode(38);
+      return div.innerHTML
+        .split('"').join(amp + "quot;")
+        .split("'").join(amp + "#39;");
+    }
+
+    function isRealMode(m) {
+      return Boolean(m && m !== "—" && m !== "-");
+    }
+
+    function formatDobDisplay(val) {
+      const s = String(val || "").trim();
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+      return s;
+    }
 
     const barValueLabels = {
       id: "barValueLabels",
@@ -613,8 +836,8 @@
       document.body.classList.toggle("light-mode");
       const isLight = document.body.classList.contains("light-mode");
       document.getElementById("themeToggle").innerText = isLight ? "🌙" : "☀️";
-      localStorage.setItem("alabraar_theme", isLight ? "light" : "dark");
-      if (dashData) renderChart();
+      try { localStorage.setItem("alabraar_theme", isLight ? "light" : "dark"); } catch (e) {}
+      if (dashData && currentEntity !== "reading") renderChart();
     }
 
     function initDashboard() {
@@ -631,27 +854,54 @@
       document.getElementById("monthPicker").value = `${yyyy}-${mm}`;
       document.getElementById("datePicker").value = `${yyyy}-${mm}-${dd}`;
 
-      document.getElementById("monthPicker").addEventListener("change", loadDashboard);
+      document.getElementById("monthPicker").addEventListener("change", function() {
+        loadDashboard();
+      });
       document.getElementById("datePicker").addEventListener("change", function() {
         const dVal = this.value;
         if (dVal && dVal.length >= 7) {
           document.getElementById("monthPicker").value = dVal.slice(0, 7);
         }
-        loadDashboard();
+        refreshAll();
       });
-      document.getElementById("searchInput").addEventListener("input", renderCurrentTab);
+      document.getElementById("searchInput").addEventListener("input", function() {
+        if (currentEntity === "reading") renderReadingContent();
+        else renderCurrentTab();
+      });
 
+      refreshAll();
+    }
+
+    function refreshAll() {
       loadDashboard();
+      loadReadingDashboard();
     }
 
     function switchEntity(entity) {
       currentEntity = entity;
       document.getElementById("entStudents").classList.toggle("active", entity === "students");
       document.getElementById("entTeachers").classList.toggle("active", entity === "teachers");
-      if (dashData) {
-        renderKPIs();
-        renderChart();
-        renderCurrentTab();
+      document.getElementById("entReading").classList.toggle("active", entity === "reading");
+
+      const attSec = document.getElementById("attendanceSection");
+      const readSec = document.getElementById("readingSection");
+
+      if (entity === "reading") {
+        attSec.style.display = "none";
+        readSec.style.display = "block";
+        if (!readingData) {
+          loadReadingDashboard();
+        } else {
+          renderReadingView();
+        }
+      } else {
+        readSec.style.display = "none";
+        attSec.style.display = "block";
+        if (dashData) {
+          renderKPIs();
+          renderChart();
+          renderCurrentTab();
+        }
       }
     }
 
@@ -666,11 +916,13 @@
     function loadDashboard() {
       const monthVal = document.getElementById("monthPicker").value;
       const dateVal = document.getElementById("datePicker").value;
+      const seq = ++dashReqSeq;
       document.getElementById("statusMsg").innerText = "সার্ভার থেকে ডেটা আনা হচ্ছে...";
 
       fetch(`${SCRIPT_URL}?action=dashboard&month=${encodeURIComponent(monthVal)}&date=${encodeURIComponent(dateVal)}`)
         .then(res => res.json())
         .then(data => {
+          if (seq !== dashReqSeq) return;
           if (!data.success) {
             document.getElementById("statusMsg").innerText = "ত্রুটি: " + (data.message || "ডেটা পাওয়া যায়নি");
             return;
@@ -681,18 +933,315 @@
           document.getElementById("badgeStudentCount").innerText = `(${sCount})`;
           document.getElementById("badgeTeacherCount").innerText = `(${tCount})`;
 
-          renderKPIs();
-          renderChart();
-          renderCurrentTab();
+          if (currentEntity !== "reading") {
+            renderKPIs();
+            renderChart();
+            renderCurrentTab();
+          } else if (readingData) {
+            renderReadingContent();
+          }
           document.getElementById("statusMsg").innerText = "সর্বশেষ আপডেট: " + new Date().toLocaleTimeString("bn-BD");
         })
         .catch(() => {
+          if (seq !== dashReqSeq) return;
           document.getElementById("statusMsg").innerText = "নেটওয়ার্ক বা Apps Script অ্যাক্সেস সমস্যা! Apps Script ডিপ্লয়মেন্ট 'Anyone' সেট করা আছে কি না দেখুন।";
         });
     }
 
+    function loadReadingDashboard() {
+      const dateVal = document.getElementById("datePicker").value;
+      const seq = ++readingReqSeq;
+      document.getElementById("readingStatusMsg").innerText = "পড়ার রিপোর্ট লোড হচ্ছে...";
+      if (!readingData) {
+        document.getElementById("readingTabContent").innerHTML = `<div class="empty-state">রিপোর্ট লোড হচ্ছে...</div>`;
+      }
+
+      fetch(`${SCRIPT_URL}?action=readingDashboard&date=${encodeURIComponent(dateVal)}`)
+        .then(res => res.json())
+        .then(data => {
+          if (seq !== readingReqSeq) return;
+          if (!data.success) {
+            document.getElementById("readingStatusMsg").innerText = "ত্রুটি: " + (data.message || "রিপোর্ট পাওয়া যায়নি");
+            document.getElementById("readingTabContent").innerHTML = `<div class="empty-state">${escapeHtml(data.message || "রিপোর্ট লোড করা যায়নি।")}</div>`;
+            return;
+          }
+          readingData = data;
+          const totalRep = data.summary ? data.summary.totalReports : 0;
+          document.getElementById("badgeReadingCount").innerText = `(${totalRep})`;
+          populateReadingFilters();
+          renderReadingView();
+          document.getElementById("readingStatusMsg").innerText = `রিপোর্ট তারিখ: ${data.date} | সর্বশেষ আপডেট: ${new Date().toLocaleTimeString("bn-BD")}`;
+        })
+        .catch(() => {
+          if (seq !== readingReqSeq) return;
+          document.getElementById("readingStatusMsg").innerText = "নেটওয়ার্ক সমস্যা! পড়ার রিপোর্ট আনা যায়নি।";
+          document.getElementById("readingTabContent").innerHTML = `<div class="empty-state">সার্ভার থেকে রিপোর্ট আনা যায়নি। ↻ রিফ্রেশ চাপুন।</div>`;
+        });
+    }
+
+    function populateReadingFilters() {
+      const catSel = document.getElementById("readingCatFilter");
+      const teacherSel = document.getElementById("readingTeacherFilter");
+
+      const catSet = new Set(DEFAULT_CATEGORIES);
+      if (readingData && Array.isArray(readingData.reportsToday)) {
+        readingData.reportsToday.forEach(r => { if (r.category) catSet.add(r.category); });
+      }
+      const prevCat = readingCatFilter;
+      catSel.innerHTML = `<option value="ALL">সকল ক্যাটাগরি</option>` +
+        Array.from(catSet).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      readingCatFilter = (prevCat === "ALL" || catSet.has(prevCat)) ? prevCat : "ALL";
+      catSel.value = readingCatFilter;
+
+      const tStats = (readingData && Array.isArray(readingData.teacherStats)) ? readingData.teacherStats : [];
+      const prevTid = readingTeacherFilter;
+      teacherSel.innerHTML = `<option value="ALL">সকল শিক্ষক</option>` +
+        tStats.map(t => `<option value="${escapeHtml(t.teacherId)}">${escapeHtml(t.teacherName || t.teacherId)} (${t.count})</option>`).join("");
+      const hasPrevTid = tStats.some(t => String(t.teacherId) === String(prevTid));
+      readingTeacherFilter = (prevTid === "ALL" || hasPrevTid) ? prevTid : "ALL";
+      teacherSel.value = readingTeacherFilter;
+    }
+
+    function switchReadingTab(tabName) {
+      activeReadingTab = tabName;
+      document.querySelectorAll("[data-rtab]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.rtab === tabName);
+      });
+      document.getElementById("readingFilterBar").style.display = (tabName === "all") ? "flex" : "none";
+      renderReadingContent();
+    }
+
+    function onReadingFilterChange() {
+      readingCatFilter = document.getElementById("readingCatFilter").value;
+      readingModeFilter = document.getElementById("readingModeFilter").value;
+      readingTeacherFilter = document.getElementById("readingTeacherFilter").value;
+      renderReadingContent();
+    }
+
+    function resetReadingFilters() {
+      readingCatFilter = "ALL";
+      readingModeFilter = "ALL";
+      readingTeacherFilter = "ALL";
+      document.getElementById("readingCatFilter").value = "ALL";
+      document.getElementById("readingModeFilter").value = "ALL";
+      document.getElementById("readingTeacherFilter").value = "ALL";
+      renderReadingContent();
+    }
+
+    function filterReadingByTeacher(tid) {
+      readingTeacherFilter = tid;
+      document.getElementById("readingTeacherFilter").value = tid;
+      switchReadingTab("all");
+    }
+
+    function getStudentMobileMap() {
+      const map = {};
+      if (dashData && Array.isArray(dashData.monthlyReport)) {
+        dashData.monthlyReport.forEach(r => {
+          if (r.id && r.mobile && r.mobile !== "-") map[String(r.id)] = r.mobile;
+        });
+      }
+      if (readingData && Array.isArray(readingData.pendingPresentStudents)) {
+        readingData.pendingPresentStudents.forEach(r => {
+          if (r.id && r.mobile && r.mobile !== "-" && !map[String(r.id)]) map[String(r.id)] = r.mobile;
+        });
+      }
+      return map;
+    }
+
+    function formatModeBadge(m) {
+      if (!isRealMode(m)) return `<span style="color:var(--text-muted);">-</span>`;
+      const cls = (m === "হিফজ") ? "b-amber" : "b-blue";
+      return `<span class="badge ${cls}">${escapeHtml(m)}</span>`;
+    }
+
+    function formatQualityBadge(q) {
+      if (!q) return `<span style="color:var(--text-muted);">-</span>`;
+      const cls = (q === "উত্তম") ? "b-green" : (q === "আবার পড়া" ? "b-rose" : "b-blue");
+      return `<span class="badge ${cls}">${escapeHtml(q)}</span>`;
+    }
+
+    function getReadingWaMsg(r) {
+      const modePart = isRealMode(r.mode) ? ` (${r.mode})` : "";
+      const detailPart = r.ayahDetail || r.completionType || "";
+      const qPart = r.quality ? ` | মান: ${r.quality}` : "";
+      const nPart = r.notes ? ` | মন্তব্য: ${r.notes}` : "";
+      return `আসসালামু আলাইকুম, আজ (${r.date}) আল-আবরার নূরানী ফাউন্ডেশনে আপনার সন্তান ${r.studentName}-এর পড়ার রিপোর্ট: ${r.category} — ${r.itemName}${modePart}, ${detailPart}${qPart}${nPart}।`;
+    }
+
+    function renderReadingView() {
+      if (!readingData) return;
+      const s = readingData.summary || {};
+      document.getElementById("rKpiTotalReports").innerText = s.totalReports ?? 0;
+      document.getElementById("rKpiDateNote").innerText = `তারিখ: ${readingData.date || "-"}`;
+      document.getElementById("rKpiStudentsReported").innerText = s.uniqueStudentsReported ?? 0;
+      document.getElementById("rKpiPresentNote").innerText = `ঐ দিন উপস্থিত: ${s.presentTodayCount ?? 0} জন`;
+      document.getElementById("rKpiPending").innerText = s.pendingCount ?? 0;
+      document.getElementById("rKpiTeachers").innerText = s.teachersActiveCount ?? 0;
+
+      document.getElementById("rtabAllCount").innerText = `(${s.totalReports ?? 0})`;
+      document.getElementById("rtabPendingCount").innerText = `(${s.pendingCount ?? 0})`;
+      document.getElementById("rtabTeacherCount").innerText = `(${s.teachersActiveCount ?? 0})`;
+
+      if (currentEntity === "reading") {
+        document.getElementById("metaInfo").innerText = `ডেইলি পড়ার রিপোর্ট | তারিখ: ${readingData.date || "-"}`;
+      }
+      renderReadingContent();
+    }
+
+    function renderReadingContent() {
+      if (!readingData) return;
+      const container = document.getElementById("readingTabContent");
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const mobileMap = getStudentMobileMap();
+
+      if (activeReadingTab === "all") {
+        const list = (readingData.reportsToday || []).filter(r => {
+          if (readingCatFilter !== "ALL" && r.category !== readingCatFilter) return false;
+          if (readingModeFilter !== "ALL" && r.mode !== readingModeFilter) return false;
+          if (readingTeacherFilter !== "ALL" && String(r.teacherId) !== String(readingTeacherFilter)) return false;
+          if (!q) return true;
+          return String(r.studentId || "").toLowerCase().includes(q) ||
+                 String(r.studentName || "").toLowerCase().includes(q) ||
+                 String(r.className || "").toLowerCase().includes(q) ||
+                 String(r.category || "").toLowerCase().includes(q) ||
+                 String(r.itemName || "").toLowerCase().includes(q) ||
+                 String(r.ayahDetail || "").toLowerCase().includes(q) ||
+                 String(r.teacherName || "").toLowerCase().includes(q) ||
+                 String(r.notes || "").toLowerCase().includes(q);
+        });
+
+        if (list.length === 0) {
+          container.innerHTML = `<div class="empty-state">নির্বাচিত তারিখ ও ফিল্টারে কোনো পড়ার রিপোর্ট পাওয়া যায়নি।</div>`;
+          return;
+        }
+
+        let html = `<table>
+          <thead>
+            <tr>
+              <th>সময়</th>
+              <th>ID</th>
+              <th>ছাত্রের নাম</th>
+              <th>শ্রেণী</th>
+              <th>ক্যাটাগরি</th>
+              <th>পাঠ / সূরা</th>
+              <th>ধরন</th>
+              <th>পরিমাণ</th>
+              <th>মান</th>
+              <th>শিক্ষক</th>
+              <th>মন্তব্য</th>
+              <th class="no-print">অভিভাবক</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+        list.forEach(r => {
+          const mob = mobileMap[String(r.studentId)] || "";
+          const waBtn = mob
+            ? getContactButtons(r.studentName, mob, getReadingWaMsg(r))
+            : `<span style="color:var(--text-muted); font-size:12px;">নম্বর নেই</span>`;
+          html += `<tr>
+            <td>${escapeHtml(r.time || "-")}</td>
+            <td><strong>${escapeHtml(r.studentId)}</strong></td>
+            <td><span class="student-link" data-sid="${escapeHtml(r.studentId)}" onclick="openStudentModal(this.dataset.sid)">${escapeHtml(r.studentName)}</span></td>
+            <td>${escapeHtml(r.className || "-")}</td>
+            <td><span class="badge b-violet">${escapeHtml(r.category || "-")}</span></td>
+            <td class="wrap-cell"><strong>${escapeHtml(r.itemName || "-")}</strong></td>
+            <td>${formatModeBadge(r.mode)}</td>
+            <td class="wrap-cell">${escapeHtml(r.ayahDetail || r.completionType || "-")}</td>
+            <td>${formatQualityBadge(r.quality)}</td>
+            <td>${escapeHtml(r.teacherName || r.teacherId || "-")}</td>
+            <td class="wrap-cell">${escapeHtml(r.notes || "-")}</td>
+            <td class="no-print">${waBtn}</td>
+          </tr>`;
+        });
+
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+      } else if (activeReadingTab === "pending") {
+        const list = (readingData.pendingPresentStudents || []).filter(st => {
+          if (!q) return true;
+          return String(st.id || "").toLowerCase().includes(q) ||
+                 String(st.name || "").toLowerCase().includes(q) ||
+                 String(st.className || "").toLowerCase().includes(q);
+        });
+
+        if (list.length === 0) {
+          container.innerHTML = `<div class="empty-state">উপস্থিত সব ছাত্র-ছাত্রীর পড়ার রিপোর্ট জমা হয়ে গেছে অথবা এই তারিখে হাজিরা নেই।</div>`;
+          return;
+        }
+
+        let html = `<table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>ছাত্রের নাম</th>
+              <th>শ্রেণী</th>
+              <th>মোবাইল</th>
+              <th>অবস্থা</th>
+              <th class="no-print">যোগাযোগ</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+        list.forEach(st => {
+          const msg = `আসসালামু আলাইকুম, আপনার সন্তান ${st.name} আজ (${readingData.date}) আল-আবরার নূরানী মক্তবে উপস্থিত ছিল; তার পড়ার রিপোর্ট সংক্রান্ত তথ্য।`;
+          html += `<tr>
+            <td><strong>${escapeHtml(st.id)}</strong></td>
+            <td><span class="student-link" data-sid="${escapeHtml(st.id)}" onclick="openStudentModal(this.dataset.sid)">${escapeHtml(st.name)}</span></td>
+            <td>${escapeHtml(st.className || "-")}</td>
+            <td>${escapeHtml(st.mobile || "-")}</td>
+            <td><span class="badge b-rose">রিপোর্ট বাকি</span></td>
+            <td class="no-print">${getContactButtons(st.name, st.mobile, msg)}</td>
+          </tr>`;
+        });
+
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+      } else {
+        const list = (readingData.teacherStats || []).filter(t => {
+          if (!q) return true;
+          return String(t.teacherId || "").toLowerCase().includes(q) ||
+                 String(t.teacherName || "").toLowerCase().includes(q);
+        });
+
+        if (list.length === 0) {
+          container.innerHTML = `<div class="empty-state">এই তারিখে এখনো কোনো শিক্ষক রিপোর্ট জমা দেননি।</div>`;
+          return;
+        }
+
+        const totalRep = Math.max(1, (readingData.summary && readingData.summary.totalReports) ? readingData.summary.totalReports : 1);
+        let html = `<table>
+          <thead>
+            <tr>
+              <th>শিক্ষক ID</th>
+              <th>শিক্ষকের নাম</th>
+              <th>জমা রিপোর্ট</th>
+              <th>অংশ (%)</th>
+              <th class="no-print">বিস্তারিত</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+        list.forEach(t => {
+          const pct = Math.round((t.count / totalRep) * 100);
+          html += `<tr>
+            <td><strong>${escapeHtml(t.teacherId)}</strong></td>
+            <td>${escapeHtml(t.teacherName || t.teacherId)}</td>
+            <td><span class="badge b-green">${t.count} টি</span></td>
+            <td><div class="pct-bar-bg"><div class="pct-bar-fill" style="width:${pct}%; background:#10b981;"></div></div><strong>${pct}%</strong></td>
+            <td class="no-print"><button type="button" class="btn-mini" data-tid="${escapeHtml(t.teacherId)}" onclick="filterReadingByTeacher(this.dataset.tid)">রিপোর্ট দেখুন</button></td>
+          </tr>`;
+        });
+
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+      }
+    }
+
     function renderKPIs() {
       const ds = getActiveDataset();
+      if (!ds) return;
       const s = ds.summary;
       const isTeacher = (currentEntity === "teachers");
       const activeOnSelectedDay = (s.presentToday ?? 0) + (s.absentToday ?? 0);
@@ -720,6 +1269,7 @@
 
     function renderChart() {
       const ds = getActiveDataset();
+      if (!ds) return;
       const ctx = document.getElementById("attendanceChart").getContext("2d");
       const labels = (ds.dailyChart || []).map(d => String(d.date).slice(5));
       const presentArr = (ds.dailyChart || []).map(d => d.present);
@@ -773,9 +1323,10 @@
     function getContactButtons(name, mobile, customText) {
       const waNum = cleanMobile(mobile);
       if (!waNum) return `<span style="color:var(--text-muted); font-size:12px;">নম্বর নেই</span>`;
+      const refDate = dashData ? dashData.todayDate : (readingData ? readingData.date : "");
       const defaultMsg = (currentEntity === "teachers")
-        ? `আসসালামু আলাইকুম মুহতারাম ${name}, আজ (${dashData.todayDate}) আল-আবরার নূরানী ফাউন্ডেশনে আপনার হাজিরা রেকর্ড হয়নি।`
-        : `আসসালামু আলাইকুম, আপনার সন্তান ${name} আজ (${dashData.todayDate}) আল-আবরার নূরানী মক্তবে অনুপস্থিত রয়েছে। অনুগ্রহ করে কারণ জানাবেন।`;
+        ? `আসসালামু আলাইকুম মুহতারাম ${name}, আজ (${refDate}) আল-আবরার নূরানী ফাউন্ডেশনে আপনার হাজিরা রেকর্ড হয়নি।`
+        : `আসসালামু আলাইকুম, আপনার সন্তান ${name} আজ (${refDate}) আল-আবরার নূরানী মক্তবে অনুপস্থিত রয়েছে। অনুগ্রহ করে কারণ জানাবেন।`;
       const msg = encodeURIComponent(customText || defaultMsg);
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       const waUrl = isMobile
@@ -789,7 +1340,7 @@
 
     function switchTab(tabName) {
       activeTab = tabName;
-      document.querySelectorAll(".tab-btn").forEach(btn => {
+      document.querySelectorAll("[data-tab]").forEach(btn => {
         btn.classList.toggle("active", btn.dataset.tab === tabName);
       });
       document.getElementById("sessionFilterBar").style.display = (tabName === "present") ? "flex" : "none";
@@ -805,11 +1356,23 @@
     }
 
     function printReport() {
+      if (currentEntity === "reading") {
+        const rTabNames = {
+          all: "আজকের সব পড়ার রিপোর্ট",
+          pending: "উপস্থিত কিন্তু রিপোর্ট বাকি",
+          teachers: "শিক্ষকভিত্তিক হিসাব"
+        };
+        document.getElementById("printMeta").innerText =
+          `বিভাগ: ডেইলি রিপোর্ট | তালিকা: ${rTabNames[activeReadingTab] || ""} | তারিখ: ${readingData ? readingData.date : document.getElementById("datePicker").value}`;
+        window.print();
+        return;
+      }
+
       const tabNames = {
         monthly: "মাসিক উপস্থিতি ও পার্সেন্টেজ",
         present: "উপস্থিত তালিকা",
         absent: "অনুপস্থিত তালিকা",
-        alerts: "অনিয়মিত তালিকা (<৫০%)",
+        alerts: "অনিয়মিত তালিকা (৫০%-এর কম)",
         top: "সেরা উপস্থিতি তালিকা (৯০%+)"
       };
       const entLabel = (currentEntity === "teachers") ? "শিক্ষকবৃন্দ" : "ছাত্রছাত্রী";
@@ -818,67 +1381,221 @@
       window.print();
     }
 
+    function setPhotoBoxPlaceholder(label, icon) {
+      const box = document.getElementById("mPhotoBox");
+      box.innerHTML = `<div class="photo-placeholder-icon">${escapeHtml(icon || "👤")}</div><span>${escapeHtml(label || "ফটো নেই")}</span>`;
+    }
+
+    function loadStudentPhoto(personId) {
+      const idKey = String(personId).trim().toUpperCase();
+      const box = document.getElementById("mPhotoBox");
+
+      if (Object.prototype.hasOwnProperty.call(photoCache, idKey)) {
+        const cached = photoCache[idKey];
+        if (cached) {
+          box.innerHTML = `<img src="${cached}" alt="Student Photo">`;
+        } else {
+          setPhotoBoxPlaceholder("ফটো নেই", "👤");
+        }
+        return;
+      }
+
+      setPhotoBoxPlaceholder("লোড হচ্ছে...", "⏳");
+      fetch(`${SCRIPT_URL}?action=photo&id=${encodeURIComponent(idKey)}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.success && data.found && data.dataUrl) {
+            photoCache[idKey] = data.dataUrl;
+            if (activeModalPersonId === idKey) {
+              box.innerHTML = `<img src="${data.dataUrl}" alt="Student Photo">`;
+            }
+          } else {
+            photoCache[idKey] = "";
+            if (activeModalPersonId === idKey) {
+              setPhotoBoxPlaceholder(data && data.tooLarge ? "ছবি অনেক বড়" : "ফটো নেই", "👤");
+            }
+          }
+        })
+        .catch(() => {
+          if (activeModalPersonId === idKey) {
+            setPhotoBoxPlaceholder("লোড ব্যর্থ", "⚠️");
+          }
+        });
+    }
+
+    function loadStudentReadingHistory(personId) {
+      const idKey = String(personId).trim().toUpperCase();
+      const listEl = document.getElementById("mReadingList");
+      listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">পড়ার ইতিহাস লোড হচ্ছে...</div>`;
+
+      fetch(`${SCRIPT_URL}?action=getStudentReports&id=${encodeURIComponent(personId)}&limit=6`)
+        .then(res => res.json())
+        .then(data => {
+          if (activeModalPersonId !== idKey) return;
+          if (!data.success || !data.reports || data.reports.length === 0) {
+            listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">এখনো কোনো পড়ার রিপোর্ট জমা পড়েনি।</div>`;
+            return;
+          }
+          listEl.innerHTML = data.reports.map(r => {
+            const modeHtml = isRealMode(r.mode) ? ` ${formatModeBadge(r.mode)}` : "";
+            const qHtml = r.quality ? ` ${formatQualityBadge(r.quality)}` : "";
+            return `<div class="m-rep-item">
+              <div class="m-rep-top">
+                <span>${escapeHtml(r.category)} — ${escapeHtml(r.itemName)}</span>
+                <span style="color:var(--text-muted); font-size:11px;">${escapeHtml(r.date)}</span>
+              </div>
+              <div class="m-rep-sub">
+                ${escapeHtml(r.ayahDetail || r.completionType || "-")}${modeHtml}${qHtml}
+                <span style="font-size:11px;"> • ${escapeHtml(r.teacherName || r.teacherId || "-")}</span>
+                ${r.notes ? `<div style="margin-top:2px; color:var(--text-main);">📝 ${escapeHtml(r.notes)}</div>` : ""}
+              </div>
+            </div>`;
+          }).join("");
+        })
+        .catch(() => {
+          if (activeModalPersonId !== idKey) return;
+          listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">পড়ার ইতিহাস আনা যায়নি।</div>`;
+        });
+    }
+
     function openStudentModal(personId) {
-      const ds = getActiveDataset();
-      if (!ds) return;
-      const st = ds.monthlyReport.find(r => String(r.id) === String(personId));
+      const isTeacher = (currentEntity === "teachers");
+      const ds = isTeacher ? (dashData && dashData.teachersData) : dashData;
+      let st = (ds && Array.isArray(ds.monthlyReport))
+        ? ds.monthlyReport.find(r => String(r.id) === String(personId))
+        : null;
+      let hasAttData = Boolean(st);
+
+      if (!st && !isTeacher && readingData) {
+        const repMatch = (readingData.reportsToday || []).find(r => String(r.studentId) === String(personId));
+        const pendMatch = (readingData.pendingPresentStudents || []).find(p => String(p.id) === String(personId));
+        if (repMatch || pendMatch) {
+          st = {
+            id: personId,
+            name: repMatch ? repMatch.studentName : pendMatch.name,
+            className: repMatch ? repMatch.className : pendMatch.className,
+            mobile: pendMatch ? pendMatch.mobile : "-",
+            fatherName: "",
+            dob: "",
+            address: "",
+            monthlyFee: "",
+            joinDate: "",
+            presentDays: 0,
+            workingDays: 0,
+            absentDays: 0,
+            attendanceRate: 0,
+            presentDates: []
+          };
+        }
+      }
       if (!st) return;
 
-      const isTeacher = (currentEntity === "teachers");
+      const idKey = String(st.id).trim().toUpperCase();
+      activeModalPersonId = idKey;
+
+      const photoBox = document.getElementById("mPhotoBox");
+      const detailsBox = document.getElementById("mDetailsBox");
+      const readingBox = document.getElementById("mReadingBox");
+      const statsGrid = document.getElementById("mStatsGrid");
+
+      if (isTeacher) {
+        photoBox.style.display = "none";
+        detailsBox.style.display = "none";
+        readingBox.style.display = "none";
+        statsGrid.style.display = "grid";
+      } else {
+        photoBox.style.display = "flex";
+        loadStudentPhoto(idKey);
+
+        detailsBox.style.display = "grid";
+        detailsBox.innerHTML = `
+          <div class="d-item">
+            <div class="d-lbl">পিতার নাম</div>
+            <div class="d-val">${escapeHtml(st.fatherName || "-")}</div>
+          </div>
+          <div class="d-item">
+            <div class="d-lbl">জন্ম তারিখ</div>
+            <div class="d-val">${escapeHtml(formatDobDisplay(st.dob) || "-")}</div>
+          </div>
+          <div class="d-item">
+            <div class="d-lbl">শ্রেণী</div>
+            <div class="d-val">${escapeHtml(st.className || "-")}</div>
+          </div>
+          <div class="d-item">
+            <div class="d-lbl">মাসিক ফি</div>
+            <div class="d-val">${escapeHtml(st.monthlyFee ? ("₹" + st.monthlyFee) : "-")}</div>
+          </div>
+          <div class="d-item d-full">
+            <div class="d-lbl">ঠিকানা</div>
+            <div class="d-val">${escapeHtml(st.address || "-")}</div>
+          </div>`;
+
+        readingBox.style.display = "block";
+        loadStudentReadingHistory(st.id);
+        statsGrid.style.display = hasAttData ? "grid" : "none";
+      }
+
       document.getElementById("mName").innerText = st.name;
       document.getElementById("mSub").innerText = isTeacher
         ? `ID: ${st.id} | পদবি: ${st.designation || "-"} | মোবাইল: ${st.mobile || "নেই"}`
         : `ID: ${st.id} | ভর্তি: ${st.joinDate || "-"} | মোবাইল: ${st.mobile || "নেই"}`;
-      document.getElementById("mPresent").innerText = `${st.presentDays} / ${st.workingDays}`;
-      document.getElementById("mAbsent").innerText = `${st.absentDays} দিন`;
-      document.getElementById("mRate").innerText = (st.workingDays > 0) ? `${st.attendanceRate}%` : "-";
 
-      const todayPresent = ds.presentTodayList.find(p => String(p.id) === String(personId));
-      let statusBadgeHtml = "";
-      if (todayPresent) {
-        statusBadgeHtml = `<span class="badge b-green">উপস্থিত (${todayPresent.sessions || "In"})</span>`;
-      } else if (!isTeacher && st.joinDate && dashData.todayDate < st.joinDate) {
-        statusBadgeHtml = `<span class="badge b-blue">ভর্তির আগের তারিখ</span>`;
+      if (hasAttData && ds) {
+        document.getElementById("mPresent").innerText = `${st.presentDays} / ${st.workingDays}`;
+        document.getElementById("mAbsent").innerText = `${st.absentDays} দিন`;
+        document.getElementById("mRate").innerText = (st.workingDays > 0) ? `${st.attendanceRate}%` : "-";
+
+        const todayPresent = (ds.presentTodayList || []).find(p => String(p.id) === String(personId));
+        let statusBadgeHtml = "";
+        if (todayPresent) {
+          statusBadgeHtml = `<span class="badge b-green">উপস্থিত (${escapeHtml(todayPresent.sessions || "In")})</span>`;
+        } else if (!isTeacher && st.joinDate && dashData.todayDate < st.joinDate) {
+          statusBadgeHtml = `<span class="badge b-blue">ভর্তির আগের তারিখ</span>`;
+        } else {
+          statusBadgeHtml = `<span class="badge b-rose">অনুপস্থিত</span>`;
+        }
+        document.getElementById("mExtraInfo").innerHTML = `নির্বাচিত দিনের অবস্থা: ${statusBadgeHtml}`;
+
+        const allWorkingDates = Array.isArray(ds.dailyChart)
+          ? ds.dailyChart.map(d => String(d.date || "")).filter(Boolean).sort()
+          : [];
+        const joinDate = (!isTeacher && st.joinDate) ? String(st.joinDate) : "";
+        const presentArr = Array.isArray(st.presentDates)
+          ? st.presentDates.map(d => String(d || "")).filter(d => !joinDate || d >= joinDate)
+          : [];
+        const presentSet = new Set(presentArr);
+        const eligibleDates = allWorkingDates.filter(d => !joinDate || d >= joinDate);
+        const mergedDates = Array.from(new Set(eligibleDates.concat(presentArr))).sort();
+
+        const calEl = document.getElementById("mCalendar");
+        if (mergedDates.length > 0) {
+          calEl.innerHTML = mergedDates.map(d => {
+            const shortDate = escapeHtml(String(d).slice(5));
+            if (presentSet.has(d)) {
+              return `<span class="cal-day cal-p">✓ ${shortDate}</span>`;
+            }
+            return `<span class="cal-day cal-a">✕ ${shortDate}</span>`;
+          }).join("");
+        } else {
+          calEl.innerHTML = "";
+        }
       } else {
-        statusBadgeHtml = `<span class="badge b-rose">অনুপস্থিত</span>`;
-      }
-      document.getElementById("mExtraInfo").innerHTML = `নির্বাচিত দিনের অবস্থা: ${statusBadgeHtml}`;
-
-      // কার্যদিবস অনুযায়ী উপস্থিত (✓ সবুজ) এবং অনুপস্থিত (✕ লাল) দিন দেখানো (ছুটির দিন স্বয়ংক্রিয়ভাবে বাদ)
-      const allWorkingDates = Array.isArray(ds.dailyChart)
-        ? ds.dailyChart.map(d => String(d.date || "")).filter(Boolean).sort()
-        : [];
-      const joinDate = (!isTeacher && st.joinDate) ? String(st.joinDate) : "";
-      const presentArr = Array.isArray(st.presentDates)
-        ? st.presentDates.map(d => String(d || "")).filter(d => !joinDate || d >= joinDate)
-        : [];
-      const presentSet = new Set(presentArr);
-      const eligibleDates = allWorkingDates.filter(d => !joinDate || d >= joinDate);
-      const mergedDates = Array.from(new Set(eligibleDates.concat(presentArr))).sort();
-
-      const calEl = document.getElementById("mCalendar");
-      if (mergedDates.length > 0) {
-        calEl.innerHTML = mergedDates.map(d => {
-          const shortDate = String(d).slice(5);
-          if (presentSet.has(d)) {
-            return `<span class="cal-day cal-p">✓ ${shortDate}</span>`;
-          }
-          return `<span class="cal-day cal-a">✕ ${shortDate}</span>`;
-        }).join("");
-      } else {
-        calEl.innerHTML = "";
+        document.getElementById("mExtraInfo").innerHTML = "";
+        document.getElementById("mCalendar").innerHTML = "";
       }
 
+      const selMonth = dashData ? dashData.selectedMonth : "";
       const waMsg = isTeacher
-        ? `আসসালামু আলাইকুম মুহতারাম ${st.name}, এই মাসে (${dashData.selectedMonth}) আপনার উপস্থিতির হার ${st.attendanceRate}% (${st.presentDays}/${st.workingDays} দিন)।`
+        ? `আসসালামু আলাইকুম মুহতারাম ${st.name}, এই মাসে (${selMonth}) আপনার উপস্থিতির হার ${st.attendanceRate}% (${st.presentDays}/${st.workingDays} দিন)।`
         : (st.workingDays > 0
-            ? `আসসালামু আলাইকুম, আপনার সন্তান ${st.name}-এর এই মাসের (${dashData.selectedMonth}) উপস্থিতির হার ${st.attendanceRate}% (${st.presentDays}/${st.workingDays} দিন)${st.joinDate ? ` [ভর্তি: ${st.joinDate}]` : ""}।`
-            : `আসসালামু আলাইকুম, আপনার সন্তান ${st.name} (${st.joinDate || dashData.selectedMonth} থেকে নিবন্ধিত)-এর হাজিরা সংক্রান্ত তথ্য।`);
+            ? `আসসালামু আলাইকুম, আপনার সন্তান ${st.name}-এর এই মাসের (${selMonth}) উপস্থিতির হার ${st.attendanceRate}% (${st.presentDays}/${st.workingDays} দিন)${st.joinDate ? ` [ভর্তি: ${st.joinDate}]` : ""}।`
+            : `আসসালামু আলাইকুম, আপনার সন্তান ${st.name} সংক্রান্ত যোগাযোগ।`);
       document.getElementById("mActions").innerHTML = getContactButtons(st.name, st.mobile, waMsg);
       document.getElementById("studentModal").style.display = "flex";
     }
 
     function closeStudentModal() {
+      activeModalPersonId = null;
       document.getElementById("studentModal").style.display = "none";
     }
 
@@ -911,13 +1628,13 @@
           ? `আসসালামু আলাইকুম মুহতারাম ${r.name}, এই মাসে আপনার উপস্থিতির হার ${r.attendanceRate}% (${r.presentDays}/${r.workingDays} দিন)।`
           : `আসসালামু আলাইকুম, আপনার সন্তান ${r.name}-এর এই মাসের উপস্থিতি মাত্র ${r.attendanceRate}% (${r.presentDays}/${r.workingDays} দিন)। অনুগ্রহ করে নিয়মিত মক্তবে পাঠানোর চেষ্টা করবেন।`;
         html += `<tr>
-          <td><strong>${r.id}</strong></td>
-          <td><span class="student-link" onclick="openStudentModal('${String(r.id).replace(/'/g, "\\'")}')">${r.name}</span></td>
-          <td>${isTeacher ? `<span class="badge b-blue">${r.designation || "-"}</span>` : (r.joinDate || "-")}</td>
+          <td><strong>${escapeHtml(r.id)}</strong></td>
+          <td><span class="student-link" data-sid="${escapeHtml(r.id)}" onclick="openStudentModal(this.dataset.sid)">${escapeHtml(r.name)}</span></td>
+          <td>${isTeacher ? `<span class="badge b-blue">${escapeHtml(r.designation || "-")}</span>` : escapeHtml(r.joinDate || "-")}</td>
           <td><span class="badge b-green">${r.presentDays} / ${r.workingDays}</span></td>
           <td><span class="badge ${r.absentDays > 0 ? 'b-rose' : 'b-green'}">${r.absentDays} দিন</span></td>
           <td>${rateCell}</td>
-          <td>${r.mobile || "-"}</td>
+          <td>${escapeHtml(r.mobile || "-")}</td>
           ${showAction ? `<td class="no-print">${getContactButtons(r.name, r.mobile, alertMsg)}</td>` : ""}
         </tr>`;
       });
@@ -935,7 +1652,8 @@
       const matchQuery = r =>
         String(r.id || "").toLowerCase().includes(q) ||
         String(r.name || "").toLowerCase().includes(q) ||
-        String(r.designation || "").toLowerCase().includes(q);
+        String(r.designation || "").toLowerCase().includes(q) ||
+        String(r.fatherName || "").toLowerCase().includes(q);
 
       if (activeTab === "monthly") {
         container.innerHTML = renderMonthlyTable((ds.monthlyReport || []).filter(matchQuery), false);
@@ -978,13 +1696,13 @@
 
         list.forEach(r => {
           html += `<tr>
-            <td><strong>${r.id}</strong></td>
-            <td><span class="student-link" onclick="openStudentModal('${String(r.id).replace(/'/g, "\\'")}')">${r.name}</span></td>
-            ${isTeacher ? `<td><span class="badge b-blue">${r.designation || "-"}</span></td>` : ""}
-            <td><span class="badge b-amber">${r.sessions}</span></td>
-            <td>${r.amIn} / ${r.amOut}</td>
-            <td>${r.pmIn} / ${r.pmOut}</td>
-            <td><span class="badge b-green">${r.status}</span></td>
+            <td><strong>${escapeHtml(r.id)}</strong></td>
+            <td><span class="student-link" data-sid="${escapeHtml(r.id)}" onclick="openStudentModal(this.dataset.sid)">${escapeHtml(r.name)}</span></td>
+            ${isTeacher ? `<td><span class="badge b-blue">${escapeHtml(r.designation || "-")}</span></td>` : ""}
+            <td><span class="badge b-amber">${escapeHtml(r.sessions)}</span></td>
+            <td>${escapeHtml(r.amIn)} / ${escapeHtml(r.amOut)}</td>
+            <td>${escapeHtml(r.pmIn)} / ${escapeHtml(r.pmOut)}</td>
+            <td><span class="badge b-green">${escapeHtml(r.status)}</span></td>
           </tr>`;
         });
 
@@ -1012,10 +1730,10 @@
 
         list.forEach(r => {
           html += `<tr>
-            <td><strong>${r.id}</strong></td>
-            <td><span class="student-link" onclick="openStudentModal('${String(r.id).replace(/'/g, "\\'")}')">${r.name}</span></td>
-            <td>${isTeacher ? `<span class="badge b-blue">${r.designation || "-"}</span>` : (r.cardNo || "-")}</td>
-            <td>${r.mobile || "-"}</td>
+            <td><strong>${escapeHtml(r.id)}</strong></td>
+            <td><span class="student-link" data-sid="${escapeHtml(r.id)}" onclick="openStudentModal(this.dataset.sid)">${escapeHtml(r.name)}</span></td>
+            <td>${isTeacher ? `<span class="badge b-blue">${escapeHtml(r.designation || "-")}</span>` : escapeHtml(r.cardNo || "-")}</td>
+            <td>${escapeHtml(r.mobile || "-")}</td>
             <td><span class="badge b-rose">অনুপস্থিত</span></td>
             <td class="no-print">${getContactButtons(r.name, r.mobile)}</td>
           </tr>`;
