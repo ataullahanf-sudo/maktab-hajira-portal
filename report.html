@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>আল-আবরার নূরানী ফাউন্ডেশন — দৈনিক পড়ার রিপোর্ট</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f4f3;
+      color: #0f172a;
+      min-height: 100vh;
+      padding-bottom: 32px;
+    }
+
+    /* লগইন স্ক্রিন */
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #064e3b 0%, #022c22 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 9999;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 360px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 28px 22px;
+      text-align: center;
+      border-top: 6px solid #d97706;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .login-card h2 { color: #064e3b; font-size: 20px; margin-bottom: 6px; }
+    .login-card p { color: #475569; font-size: 13px; margin-bottom: 18px; }
+    .login-card input {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .login-card input:focus { border-color: #064e3b; }
+    #loginTid { text-transform: uppercase; letter-spacing: 2px; }
+    #loginPin { letter-spacing: 6px; }
+    .login-btn {
+      width: 100%;
+      padding: 13px;
+      background: #064e3b;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .login-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+    .login-err { color: #b91c1c; font-size: 13px; margin-top: 10px; font-weight: 600; min-height: 18px; }
+
+    /* মূল অ্যাপ */
+    #appScreen { display: none; max-width: 640px; margin: 0 auto; }
+
+    .app-header {
+      background: #064e3b;
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .app-title { font-size: 17px; font-weight: 700; }
+    .teacher-sub { font-size: 12px; color: #a7f3d0; margin-top: 3px; }
+    .hdr-actions { display: flex; gap: 6px; align-items: center; }
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .container { padding: 14px; }
+
+    /* সার্চ ও ফিল্টার */
+    .search-box {
+      width: 100%;
+      padding: 13px 15px;
+      font-size: 16px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fff;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .search-box:focus { border-color: #064e3b; }
+
+    .filter-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active { background: #064e3b; color: #fff; border-color: #064e3b; }
+
+    .stat-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #475569;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    /* ছাত্র কার্ড লিস্ট */
+    .student-list { display: flex; flex-direction: column; gap: 9px; }
+    .student-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      transition: transform 0.08s;
+    }
+    .student-card:active { transform: scale(0.99); background: #ecfdf5; }
+    .id-pill {
+      min-width: 48px;
+      height: 44px;
+      border-radius: 10px;
+      background: #ecfdf5;
+      color: #065f46;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0 6px;
+    }
+    .st-info { flex: 1; min-width: 0; }
+    .st-name { font-size: 15px; font-weight: 700; color: #0f172a; }
+    .st-meta { font-size: 12px; color: #64748b; margin-top: 2px; }
+    .st-last {
+      font-size: 12px;
+      color: #0f766e;
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .done-badge {
+      background: #dcfce7;
+      color: #166534;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* সাধারণ কার্ড / বাটন */
+    .panel-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .breadcrumb {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .primary-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: #064e3b;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .secondary-btn {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #fff;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .step-title { font-size: 16px; font-weight: 800; color: #064e3b; margin-bottom: 12px; }
+
+    /* ক্যাটাগরি গ্রিড */
+    .cat-list { display: flex; flex-direction: column; gap: 10px; }
+    .cat-btn {
+      width: 100%;
+      text-align: left;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .cat-btn:active { background: #ecfdf5; border-color: #10b981; }
+    .cat-title { font-size: 16px; font-weight: 800; color: #0f172a; }
+    .cat-sub { font-size: 12px; color: #64748b; margin-top: 3px; }
+    .cat-arrow { font-size: 18px; color: #064e3b; font-weight: 700; }
+
+    /* কায়দা গ্রিড */
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+    .num-btn {
+      padding: 15px 6px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .num-btn:active { background: #064e3b; color: #fff; border-color: #064e3b; }
+
+    /* সূরা / পারা স্ক্রল তালিকা */
+    .scroll-list {
+      max-height: 56vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 2px;
+    }
+    .item-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .item-btn:active { background: #ecfdf5; border-color: #059669; }
+    .item-sub { font-size: 12px; color: #64748b; font-weight: 600; flex-shrink: 0; }
+
+    /* বড় টগল বাটন (হিফজ/নাজেরা, মুকাম্মাল/আয়াত) */
+    .two-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .big-choice {
+      padding: 20px 12px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .big-choice span { display: block; font-size: 12px; font-weight: 600; color: #64748b; margin-top: 4px; }
+    .big-choice.selected { background: #ecfdf5; border-color: #059669; color: #065f46; }
+    .big-choice.hifz.selected { background: #fef3c7; border-color: #d97706; color: #92400e; }
+
+    .field-lbl { display: block; font-size: 13px; font-weight: 700; color: #334155; margin: 10px 0 5px; }
+    .text-in {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      outline: none;
+    }
+    .text-in:focus { border-color: #064e3b; }
+
+    .quality-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; }
+    .q-chip {
+      flex: 1;
+      min-width: 82px;
+      text-align: center;
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .q-chip.active { background: #064e3b; color: #fff; border-color: #064e3b; }
+
+    /* ইতিহাস কার্ড */
+    .history-item {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px 0;
+      font-size: 13px;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .h-top { display: flex; justify-content: space-between; font-weight: 700; color: #0f172a; gap: 8px; }
+    .h-sub { color: #475569; margin-top: 3px; line-height: 1.4; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #334155;
+      margin-right: 4px;
+    }
+    .tag-hifz { background: #fef3c7; color: #92400e; }
+    .tag-nazera { background: #dbeafe; color: #1e40af; }
+    .tag-good { background: #dcfce7; color: #166534; }
+    .tag-repeat { background: #fee2e2; color: #991b1b; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 99999;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      display: none;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.ok { background: #065f46; }
+    .toast.err { background: #991b1b; }
+
+    .empty-msg { text-align: center; color: #64748b; padding: 26px 12px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <!-- শিক্ষক লগইন -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <h2>📚 দৈনিক পড়ার রিপোর্ট</h2>
+      <p>আল-আবরার নূরানী ফাউন্ডেশন<br>শিক্ষকের ID এবং ৪ সংখ্যার PIN দিয়ে প্রবেশ করুন</p>
+      <input type="text" id="loginTid" placeholder="শিক্ষক ID (যেমন: T01)" autocapitalize="characters">
+      <input type="password" id="loginPin" inputmode="numeric" maxlength="6" placeholder="গোপন PIN">
+      <button type="button" id="loginBtn" class="login-btn" onclick="doLogin()">প্রবেশ করুন</button>
+      <div id="loginErr" class="login-err"></div>
+    </div>
+  </div>
+
+  <!-- মূল অ্যাপ -->
+  <div id="appScreen">
+    <div class="app-header">
+      <div class="header-top">
+        <div>
+          <div class="app-title">📚 দৈনিক পড়ার রিপোর্ট</div>
+          <div class="teacher-sub" id="teacherInfoText">লোড হচ্ছে...</div>
+        </div>
+        <div class="hdr-actions">
+          <button type="button" class="icon-btn" onclick="loadStudents()">↻</button>
+          <button type="button" class="icon-btn" onclick="doLogout()">লগআউট</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <!-- ভিউ ১: ছাত্র সার্চ -->
+      <div id="viewSearch">
+        <input type="text" id="searchBox" class="search-box" placeholder="🔍 ছাত্রের ID বা নাম লিখুন..." oninput="renderStudentList()">
+        <div class="filter-row">
+          <button type="button" class="chip active" data-f="all" onclick="setListFilter('all')">সকল</button>
+          <button type="button" class="chip" data-f="pending" onclick="setListFilter('pending')">বাকি আছে</button>
+          <button type="button" class="chip" data-f="done" onclick="setListFilter('done')">আজ জমা হয়েছে</button>
+        </div>
+        <div class="stat-strip">
+          <span id="listCountText">লোড হচ্ছে...</span>
+          <span id="myTodayBadge">আজ আমার: ০টি</span>
+        </div>
+        <div id="studentList" class="student-list"></div>
+      </div>
+
+      <!-- ভিউ ২: নির্বাচিত ছাত্রের বিবরণ -->
+      <div id="viewStudent" style="display:none;">
+        <button type="button" class="back-btn" onclick="showSearchView()">← ছাত্র তালিকায় ফিরুন</button>
+        <div class="panel-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+            <div>
+              <div id="selStName" style="font-size:20px; font-weight:800; color:#0f172a;">-</div>
+              <div id="selStMeta" style="font-size:13px; color:#64748b; margin-top:3px;">ID: -</div>
+            </div>
+            <span id="selStTodayBadge" class="done-badge" style="display:none;"></span>
+          </div>
+
+          <div id="selStLastBox" style="margin-top:12px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:10px; padding:10px 12px; font-size:13px; color:#065f46;">
+            <strong>সর্বশেষ পড়া:</strong> লোড হচ্ছে...
+          </div>
+
+          <button type="button" class="primary-btn" style="margin-top:14px; font-size:17px;" onclick="startAddReport()">➕ অ্যাড রিপোর্ট</button>
+        </div>
+
+        <div class="panel-card">
+          <div class="step-title" style="margin-bottom:8px;">সাম্প্রতিক রিপোর্ট ইতিহাস</div>
+          <div id="selStHistory"><div class="empty-msg">লোড হচ্ছে...</div></div>
+        </div>
+      </div>
+
+      <!-- ভিউ ৩: রিপোর্ট অ্যাড উইজার্ড -->
+      <div id="viewWizard" style="display:none;">
+        <button type="button" class="back-btn" onclick="wizardBack()">← পিছনে</button>
+        <div id="wizardBreadcrumb" class="breadcrumb"></div>
+        <div id="wizardBody" class="panel-card"></div>
+      </div>
+
+      <!-- ভিউ ৪: সফল সাবমিট -->
+      <div id="viewSuccess" style="display:none;">
+        <div class="panel-card" style="text-align:center; padding:26px 18px;">
+          <div style="font-size:46px; margin-bottom:8px;">✅</div>
+          <h3 style="color:#065f46; font-size:20px; margin-bottom:8px;">রিপোর্ট সফলভাবে সেভ হয়েছে!</h3>
+          <div id="successSummary" style="font-size:14px; color:#334155; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px; line-height:1.6; margin-bottom:16px;"></div>
+          <button type="button" class="primary-btn" onclick="showSearchView()">অন্য ছাত্রের রিপোর্ট দিন</button>
+          <button type="button" class="secondary-btn" onclick="backToSelectedStudent()">এই ছাত্রের পাতায় ফিরুন</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxun6ajQJK2DtCQwMvoHPR1fNGw368QROJWP4uH4a6z6wIymU_IW7pN3Kj3eNvNqS3mdA/exec";
+    const AUTH_STORAGE_KEY = "alabraar_teacher_auth";
+
+    // নূরানী কায়দার মোট তখতি / লেসন সংখ্যা (পরে সঠিক সংখ্যা জানালে শুধু এই মানটি বদলাবেন)
+    const QAIDA_MAX_LESSONS = 17;
+
+    // আম্মা পারা (৩০তম পারা) — সূরা নাবা (৭৮) থেকে সূরা নাস (১১৪), মোট ৩৭টি সূরা
+    const AMMA_PARA_SURAHS = [
+      { no: 78, name: "সূরা আন-নাবা", ayahs: 40 },
+      { no: 79, name: "সূরা আন-নাযিয়াত", ayahs: 46 },
+      { no: 80, name: "সূরা আবাসা", ayahs: 42 },
+      { no: 81, name: "সূরা আত-তাকভীর", ayahs: 29 },
+      { no: 82, name: "সূরা আল-ইনফিতার", ayahs: 19 },
+      { no: 83, name: "সূরা আল-মুতাফফিফীন", ayahs: 36 },
+      { no: 84, name: "সূরা আল-ইনশিকাক", ayahs: 25 },
+      { no: 85, name: "সূরা আল-বুরুজ", ayahs: 22 },
+      { no: 86, name: "সূরা আত-তারিক", ayahs: 17 },
+      { no: 87, name: "সূরা আল-আ'লা", ayahs: 19 },
+      { no: 88, name: "সূরা আল-গাশিয়াহ", ayahs: 26 },
+      { no: 89, name: "সূরা আল-ফাজর", ayahs: 30 },
+      { no: 90, name: "সূরা আল-বালাদ", ayahs: 20 },
+      { no: 91, name: "সূরা আশ-শামস", ayahs: 15 },
+      { no: 92, name: "সূরা আল-লাইল", ayahs: 21 },
+      { no: 93, name: "সূরা আদ-দুহা", ayahs: 11 },
+      { no: 94, name: "সূরা আল-ইনশিরাহ", ayahs: 8 },
+      { no: 95, name: "সূরা আত-তীন", ayahs: 8 },
+      { no: 96, name: "সূরা আল-আলাক", ayahs: 19 },
+      { no: 97, name: "সূরা আল-কদর", ayahs: 5 },
+      { no: 98, name: "সূরা আল-বাইয়্যিনাহ", ayahs: 8 },
+      { no: 99, name: "সূরা আয-যিলযাল", ayahs: 8 },
+      { no: 100, name: "সূরা আল-আদিয়াত", ayahs: 11 },
+      { no: 101, name: "সূরা আল-কারিয়াহ", ayahs: 11 },
+      { no: 102, name: "সূরা আত-তাকাসুর", ayahs: 8 },
+      { no: 103, name: "সূরা আল-আসর", ayahs: 3 },
+      { no: 104, name: "সূরা আল-হুমাযাহ", ayahs: 9 },
+      { no: 105, name: "সূরা আল-ফীল", ayahs: 5 },
+      { no: 106, name: "সূরা কুরাইশ", ayahs: 4 },
+      { no: 107, name: "সূরা আল-মাউন", ayahs: 7 },
+      { no: 108, name: "সূরা আল-কাওসার", ayahs: 3 },
+      { no: 109, name: "সূরা আল-কাফিরুন", ayahs: 6 },
+      { no: 110, name: "সূরা আন-নাসর", ayahs: 3 },
+      { no: 111, name: "সূরা আল-লাহাব", ayahs: 5 },
+      { no: 112, name: "সূরা আল-ইখলাস", ayahs: 4 },
+      { no: 113, name: "সূরা আল-ফালাক", ayahs: 5 },
+      { no: 114, name: "সূরা আন-নাস", ayahs: 6 }
+    ];
+
+    // ২৯তম পারা (তাবারাকাল্লাযি) — সূরা মুলক (৬৭) থেকে সূরা মুরসালাত (৭৭), মোট ১১টি সূরা
+    const PARA_29_SURAHS = [
+      { no: 67, name: "সূরা আল-মুলক", ayahs: 30 },
+      { no: 68, name: "সূরা আল-কলম", ayahs: 52 },
+      { no: 69, name: "সূরা আল-হাক্কাহ", ayahs: 52 },
+      { no: 70, name: "সূরা আল-মা'আরিজ", ayahs: 44 },
+      { no: 71, name: "সূরা নূহ", ayahs: 28 },
+      { no: 72, name: "সূরা আল-জিন", ayahs: 28 },
+      { no: 73, name: "সূরা আল-মুযযাম্মিল", ayahs: 20 },
+      { no: 74, name: "সূরা আল-মুদ্দাসসির", ayahs: 56 },
+      { no: 75, name: "সূরা আল-কিয়ামাহ", ayahs: 40 },
+      { no: 76, name: "সূরা আদ-দাহর (আল-ইনসান)", ayahs: 31 },
+      { no: 77, name: "সূরা আল-মুরসালাত", ayahs: 50 }
+    ];
+
+    // ২য় পারা থেকে ২৮তম পারা পর্যন্ত
+    const QURAN_PARAS_2_28 = [
+      { no: 2, name: "২য় পারা — সায়াকুলু" },
+      { no: 3, name: "৩য় পারা — তিলকার রুসুল" },
+      { no: 4, name: "৪র্থ পারা — লান তানালু" },
+      { no: 5, name: "৫ম পারা — ওয়াল মুহসানাত" },
+      { no: 6, name: "৬ষ্ঠ পারা — লা ইউহিব্বুল্লাহ" },
+      { no: 7, name: "৭ম পারা — ওয়া ইযা সামিঊ" },
+      { no: 8, name: "৮ম পারা — ওয়া লাও আন্নানা" },
+      { no: 9, name: "৯ম পারা — কালাল মালাউ" },
+      { no: 10, name: "১০ম পারা — ওয়া'লামু" },
+      { no: 11, name: "১১তম পারা — ইয়া'তাযিরুন" },
+      { no: 12, name: "১২তম পারা — ওয়া মা মিন দাব্বাহ" },
+      { no: 13, name: "১৩তম পারা — ওয়া মা উবাররিউ" },
+      { no: 14, name: "১৪তম পারা — রুবামা" },
+      { no: 15, name: "১৫তম পারা — সুবহানাল্লাযী" },
+      { no: 16, name: "১৬তম পারা — কালা আলাম" },
+      { no: 17, name: "১৭তম পারা — ইকতারাবা" },
+      { no: 18, name: "১৮তম পারা — কাদ আফলাহা" },
+      { no: 19, name: "১৯তম পারা — ওয়া কালাল্লাযীনা" },
+      { no: 20, name: "২০তম পারা — আম্মান খালাকা" },
+      { no: 21, name: "২১তম পারা — উতলু মা উহিয়া" },
+      { no: 22, name: "২২তম পারা — ওয়া মাইঁ ইয়াকনুত" },
+      { no: 23, name: "২৩তম পারা — ওয়া মালি" },
+      { no: 24, name: "২৪তম পারা — ফামান আজলামু" },
+      { no: 25, name: "২৫তম পারা — ইলাইহি ইউরাদ্দু" },
+      { no: 26, name: "২৬তম পারা — হা-মীম" },
+      { no: 27, name: "২৭তম পারা — কালা ফামা খাতবুকুম" },
+      { no: 28, name: "২৮তম পারা — কাদ সামিআল্লাহ" }
+    ];
+
+    let authTeacher = null;
+    let allStudents = [];
+    let listFilter = "all";
+    let myTodayCount = 0;
+    let selectedStudent = null;
+    let isSubmitting = false;
+
+    let wizard = {
+      step: "category", // category | item | mode | completion | submit
+      history: [],
+      category: "",
+      itemName: "",
+      maxAyah: 0,
+      isPara1: false,
+      isQuranNazeraOnly: false,
+      isQaida: false,
+      mode: "",
+      completionType: "",
+      quality: "উত্তম",
+      surahFilter: ""
+    };
+
+    function escapeHtml(val) {
+      return String(val == null ? "" : val)
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
+    }
+
+    function toBn(n) {
+      return String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+    }
+
+    function normalizeDigits(s) {
+      const map = { "০":"0","১":"1","২":"2","৩":"3","৪":"4","৫":"5","৬":"6","৭":"7","৮":"8","৯":"9" };
+      return String(s || "").replace(/[০-৯]/g, d => map[d]).trim();
+    }
+
+    function showToast(msg, type) {
+      const el = document.getElementById("toast");
+      el.innerText = msg;
+      el.className = "toast " + (type || "ok");
+      el.style.display = "block";
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.style.display = "none"; }, 2800);
+    }
+
+    function formatLastReportLine(rep) {
+      if (!rep) return "এখনো কোনো পড়ার রিপোর্ট নেই";
+      const parts = [rep.category, rep.itemName, rep.mode, rep.ayahDetail || rep.completionType].filter(Boolean);
+      return `${rep.date}: ${parts.join(" • ")}`;
+    }
+
+    // অটো লগইন চেক
+    (function init() {
+      document.getElementById("loginPin").addEventListener("keydown", e => { if (e.key === "Enter") doLogin(); });
+      document.getElementById("loginTid").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("loginPin").focus(); });
+
+      const saved = localStorage.getItem(AUTH_STORAGE_KEY);
+      if (saved) {
+        try {
+          authTeacher = JSON.parse(saved);
+          if (authTeacher && authTeacher.id && authTeacher.pin) {
+            enterApp();
+            return;
+          }
+        } catch (e) {}
+      }
+      document.getElementById("loginScreen").style.display = "flex";
+    })();
+
+    function doLogin() {
+      const tid = document.getElementById("loginTid").value.trim().toUpperCase();
+      const pin = normalizeDigits(document.getElementById("loginPin").value);
+      const errEl = document.getElementById("loginErr");
+      const btn = document.getElementById("loginBtn");
+
+      if (!tid || !pin) {
+        errEl.innerText = "শিক্ষক ID এবং PIN দিন।";
+        return;
+      }
+
+      errEl.innerText = "";
+      btn.disabled = true;
+      btn.innerText = "যাচাই হচ্ছে...";
+
+      fetch(`${SCRIPT_URL}?action=teacherLogin&tid=${encodeURIComponent(tid)}&pin=${encodeURIComponent(pin)}`)
+        .then(r => r.json())
+        .then(data => {
+          btn.disabled = false;
+          btn.innerText = "প্রবেশ করুন";
+          if (!data.success) {
+            errEl.innerText = data.message || "লগইন ব্যর্থ হয়েছে!";
+            return;
+          }
+          authTeacher = {
+            id: data.teacher.id,
+            name: data.teacher.name,
+            designation: data.teacher.designation,
+            pin: pin
+          };
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authTeacher));
+          enterApp();
+        })
+        .catch(() => {
+          btn.disabled = false;
+          btn.innerText = "প্রবেশ করুন";
+          errEl.innerText = "নেটওয়ার্ক সমস্যা! আবার চেষ্টা করুন।";
+        });
+    }
+
+    function doLogout() {
+      if (!confirm("আপনি কি লগআউট করতে চান?")) return;
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+      authTeacher = null;
+      allStudents = [];
+      document.getElementById("appScreen").style.display = "none";
+      document.getElementById("loginScreen").style.display = "flex";
+      document.getElementById("loginPin").value = "";
+      document.getElementById("loginErr").innerText = "";
+    }
+
+    function enterApp() {
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appScreen").style.display = "block";
+      document.getElementById("teacherInfoText").innerText = `${authTeacher.id} • ${authTeacher.name}`;
+      showSearchView();
+      loadStudents();
+    }
+
+    function loadStudents() {
+      document.getElementById("listCountText").innerText = "ছাত্র তালিকা লোড হচ্ছে...";
+      fetch(`${SCRIPT_URL}?action=getReportStudents&tid=${encodeURIComponent(authTeacher.id)}&pin=${encodeURIComponent(authTeacher.pin)}`)
+        .then(r => r.json())
+        .then(data => {
+          if (!data.success) {
+            if (data.authFailed) {
+              localStorage.removeItem(AUTH_STORAGE_KEY);
+              document.getElementById("appScreen").style.display = "none";
+              document.getElementById("loginScreen").style.display = "flex";
+              document.getElementById("loginErr").innerText = data.message;
+              return;
+            }
+            showToast(data.message || "ডেটা আনা যায়নি", "err");
+            return;
+          }
+          allStudents = data.students || [];
+          myTodayCount = data.myTodayCount || 0;
+          if (data.teacher) {
+            document.getElementById("teacherInfoText").innerText = `${data.teacher.id} • ${data.teacher.name}`;
+          }
+          document.getElementById("myTodayBadge").innerText = `আজ আমার: ${toBn(myTodayCount)}টি`;
+          renderStudentList();
+        })
+        .catch(() => {
+          document.getElementById("listCountText").innerText = "নেটওয়ার্ক সমস্যা! ↻ চাপুন।";
+        });
+    }
+
+    function setListFilter(f) {
+      listFilter = f;
+      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.f === f));
+      renderStudentList();
+    }
+
+    function renderStudentList() {
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const filtered = allStudents.filter(st => {
+        if (listFilter === "pending" && st.todayCount > 0) return false;
+        if (listFilter === "done" && st.todayCount === 0) return false;
+        if (!q) return true;
+        return String(st.id).toLowerCase().includes(q) ||
+               String(st.name).toLowerCase().includes(q) ||
+               String(st.className || "").toLowerCase().includes(q);
+      });
+
+      document.getElementById("listCountText").innerText = `মোট দেখাচ্ছে: ${toBn(filtered.length)} জন`;
+      const container = document.getElementById("studentList");
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-msg">কোনো ছাত্র-ছাত্রী পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(st => {
+        const idx = allStudents.indexOf(st);
+        const lastTxt = st.lastReport ? formatLastReportLine(st.lastReport) : "এখনো রিপোর্ট হয়নি";
+        const badge = st.todayCount > 0
+          ? `<span class="done-badge">✓ আজ ${toBn(st.todayCount)}টি</span>`
+          : "";
+        return `<div class="student-card" onclick="openStudent(${idx})">
+          <div class="id-pill">${escapeHtml(st.id)}</div>
+          <div class="st-info">
+            <div class="st-name">${escapeHtml(st.name)}</div>
+            <div class="st-meta">${escapeHtml(st.className || "শ্রেণী দেওয়া নেই")}</div>
+            <div class="st-last">${escapeHtml(lastTxt)}</div>
+          </div>
+          ${badge}
+        </div>`;
+      }).join("");
+    }
+
+    function hideAllViews() {
+      ["viewSearch", "viewStudent", "viewWizard", "viewSuccess"].forEach(id => {
+        document.getElementById(id).style.display = "none";
+      });
+    }
+
+    function showSearchView() {
+      hideAllViews();
+      document.getElementById("viewSearch").style.display = "block";
+      renderStudentList();
+      window.scrollTo(0, 0);
+    }
+
+    function openStudent(idx) {
+      selectedStudent = allStudents[idx];
+      if (!selectedStudent) return;
+      backToSelectedStudent();
+    }
+
+    function backToSelectedStudent() {
+      if (!selectedStudent) return showSearchView();
+      hideAllViews();
+      document.getElementById("viewStudent").style.display = "block";
+      document.getElementById("selStName").innerText = selectedStudent.name;
+      document.getElementById("selStMeta").innerText = `ID: ${selectedStudent.id} | ${selectedStudent.className || "-"}`;
+
+      const badge = document.getElementById("selStTodayBadge");
+      if (selectedStudent.todayCount > 0) {
+        badge.style.display = "inline-block";
+        badge.innerText = `আজ ${toBn(selectedStudent.todayCount)}টি জমা`;
+      } else {
+        badge.style.display = "none";
+      }
+
+      document.getElementById("selStLastBox").innerHTML =
+        `<strong>সর্বশেষ পড়া:</strong> ${escapeHtml(formatLastReportLine(selectedStudent.lastReport))}`;
+
+      fetchStudentHistory(selectedStudent.id);
+      window.scrollTo(0, 0);
+    }
+
+    function fetchStudentHistory(sid) {
+      const box = document.getElementById("selStHistory");
+      box.innerHTML = `<div class="empty-msg">ইতিহাস লোড হচ্ছে...</div>`;
+      fetch(`${SCRIPT_URL}?action=getStudentReports&id=${encodeURIComponent(sid)}&limit=10&tid=${encodeURIComponent(authTeacher.id)}&pin=${encodeURIComponent(authTeacher.pin)}`)
+        .then(r => r.json())
+        .then(data => {
+          if (!selectedStudent || selectedStudent.id !== sid) return;
+          if (!data.success || !data.reports || data.reports.length === 0) {
+            box.innerHTML = `<div class="empty-msg">এখনো কোনো পড়ার ইতিহাস নেই।</div>`;
+            return;
+          }
+          box.innerHTML = data.reports.map(r => {
+            const mCls = r.mode === "হিফজ" ? "tag-hifz" : "tag-nazera";
+            const qCls = r.quality === "উত্তম" ? "tag-good" : (r.quality === "আবার পড়া" ? "tag-repeat" : "");
+            return `<div class="history-item">
+              <div class="h-top">
+                <span>${escapeHtml(r.category)} — ${escapeHtml(r.itemName)}</span>
+                <span style="color:#64748b; font-size:12px;">${escapeHtml(r.date)}</span>
+              </div>
+              <div class="h-sub">
+                <span class="tag ${mCls}">${escapeHtml(r.mode)}</span>
+                <span class="tag">${escapeHtml(r.ayahDetail || r.completionType)}</span>
+                ${r.quality ? `<span class="tag ${qCls}">${escapeHtml(r.quality)}</span>` : ""}
+                <span style="color:#64748b; font-size:11px;">• ${escapeHtml(r.teacherName || r.teacherId)}</span>
+                ${r.notes ? `<div style="margin-top:3px; color:#334155;">📝 ${escapeHtml(r.notes)}</div>` : ""}
+              </div>
+            </div>`;
+          }).join("");
+        })
+        .catch(() => {
+          box.innerHTML = `<div class="empty-msg">ইতিহাস লোড করা যায়নি।</div>`;
+        });
+    }
+
+    // ============ উইজার্ড ফ্লো ============
+    function startAddReport() {
+      wizard = {
+        step: "category",
+        history: [],
+        category: "",
+        itemName: "",
+        maxAyah: 0,
+        isPara1: false,
+        isQuranNazeraOnly: false,
+        isQaida: false,
+        mode: "",
+        completionType: "",
+        quality: "উত্তম",
+        surahFilter: ""
+      };
+      hideAllViews();
+      document.getElementById("viewWizard").style.display = "block";
+      renderWizard();
+      window.scrollTo(0, 0);
+    }
+
+    function pushWizardStep(nextStep) {
+      wizard.history.push(wizard.step);
+      wizard.step = nextStep;
+      renderWizard();
+      window.scrollTo(0, 0);
+    }
+
+    function wizardBack() {
+      if (wizard.history.length === 0) {
+        backToSelectedStudent();
+        return;
+      }
+      wizard.step = wizard.history.pop();
+      renderWizard();
+      window.scrollTo(0, 0);
+    }
+
+    function renderWizard() {
+      const bc = [selectedStudent.name];
+      if (wizard.category) bc.push(wizard.category);
+      if (wizard.itemName) bc.push(wizard.itemName);
+      if (wizard.mode) bc.push(wizard.mode);
+      document.getElementById("wizardBreadcrumb").innerText = bc.join(" › ");
+
+      const body = document.getElementById("wizardBody");
+
+      if (wizard.step === "category") {
+        body.innerHTML = `
+          <div class="step-title">কোন ক্যাটাগরির রিপোর্ট দেবেন?</div>
+          <div class="cat-list">
+            <button type="button" class="cat-btn" onclick="pickCategory('qaida')">
+              <div><div class="cat-title">১. নূরানী কায়দা</div><div class="cat-sub">তখতি / লেসন ১ – ${toBn(QAIDA_MAX_LESSONS)}</div></div>
+              <div class="cat-arrow">›</div>
+            </button>
+            <button type="button" class="cat-btn" onclick="pickCategory('amma')">
+              <div><div class="cat-title">২. আম্মা পারা (৩০তম পারা)</div><div class="cat-sub">সূরা আন-নাবা থেকে সূরা আন-নাস (৩৭টি সূরা)</div></div>
+              <div class="cat-arrow">›</div>
+            </button>
+            <button type="button" class="cat-btn" onclick="pickCategory('para1')">
+              <div><div class="cat-title">৩. ১ম পারা (আলিফ-লাম-মীম)</div><div class="cat-sub">হিফজ / নাজেরা — সরাসরি আয়াত নম্বর</div></div>
+              <div class="cat-arrow">›</div>
+            </button>
+            <button type="button" class="cat-btn" onclick="pickCategory('para29')">
+              <div><div class="cat-title">৪. ২৯তম পারা (তাবারাকাল্লাযি)</div><div class="cat-sub">সূরা আল-মুলক থেকে সূরা আল-মুরসালাত (১১টি সূরা)</div></div>
+              <div class="cat-arrow">›</div>
+            </button>
+            <button type="button" class="cat-btn" onclick="pickCategory('quran')">
+              <div><div class="cat-title">৫. কোরআন শরীফ (পারা ২–২৮)</div><div class="cat-sub">শুধু নাজেরা — পারা নির্বাচন করুন</div></div>
+              <div class="cat-arrow">›</div>
+            </button>
+          </div>`;
+        return;
+      }
+
+      if (wizard.step === "item") {
+        if (wizard.isQaida) {
+          let btns = "";
+          for (let i = 1; i <= QAIDA_MAX_LESSONS; i++) {
+            btns += `<button type="button" class="num-btn" onclick="pickQaida(${i})">${toBn(i)}</button>`;
+          }
+          body.innerHTML = `<div class="step-title">তখতি / লেসন নম্বর বেছে নিন</div><div class="num-grid">${btns}</div>`;
+          return;
+        }
+
+        if (wizard.isQuranNazeraOnly) {
+          body.innerHTML = `
+            <div class="step-title">পারা নির্বাচন করুন (নাজেরা)</div>
+            <input type="text" class="search-box" placeholder="পারা নম্বর বা নাম খুঁজুন..." value="${escapeHtml(wizard.surahFilter)}" oninput="wizard.surahFilter=this.value; renderScrollItems('para');">
+            <div id="scrollItems" class="scroll-list"></div>`;
+          renderScrollItems("para");
+          return;
+        }
+
+        const src = wizard.category.includes("আম্মা") ? "amma" : "para29";
+        body.innerHTML = `
+          <div class="step-title">সূরা নির্বাচন করুন</div>
+          <input type="text" class="search-box" placeholder="সূরার নাম খুঁজুন..." value="${escapeHtml(wizard.surahFilter)}" oninput="wizard.surahFilter=this.value; renderScrollItems('${src}');">
+          <div id="scrollItems" class="scroll-list"></div>`;
+        renderScrollItems(src);
+        return;
+      }
+
+      if (wizard.step === "mode") {
+        const para1Toggle = wizard.isPara1 ? `
+          <div style="display:flex; gap:8px; margin-bottom:12px;">
+            <button type="button" class="chip ${wizard.itemName.includes('বাকারা') ? 'active' : ''}" onclick="setPara1Surah('সূরা আল-বাকারা', 141)">সূরা আল-বাকারা (১–১৪১)</button>
+            <button type="button" class="chip ${wizard.itemName.includes('ফাতিহা') ? 'active' : ''}" onclick="setPara1Surah('সূরা আল-ফাতিহা', 7)">সূরা আল-ফাতিহা (১–৭)</button>
+          </div>` : "";
+        body.innerHTML = `
+          <div class="step-title">পড়ার ধরন বেছে নিন</div>
+          ${para1Toggle}
+          <div class="two-grid">
+            <button type="button" class="big-choice hifz ${wizard.mode==='হিফজ'?'selected':''}" onclick="pickMode('হিফজ')">
+              হিফজ<span>মুখস্থ শোনানো</span>
+            </button>
+            <button type="button" class="big-choice ${wizard.mode==='নাজেরা'?'selected':''}" onclick="pickMode('নাজেরা')">
+              নাজেরা<span>দেখে পড়া</span>
+            </button>
+          </div>`;
+        return;
+      }
+
+      if (wizard.step === "completion") {
+        const partialLabel = wizard.isQaida
+          ? "আংশিক / লাইন"
+          : (wizard.isQuranNazeraOnly ? "নির্দিষ্ট অংশ" : "আয়াত নম্বর");
+        const partialSub = wizard.isQaida
+          ? "পৃষ্ঠা বা লাইন লিখুন"
+          : (wizard.isQuranNazeraOnly ? "সূরা / পৃষ্ঠা / আয়াত" : `মোট ${toBn(wizard.maxAyah)} আয়াত`);
+        const completeSub = wizard.isQuranNazeraOnly ? "পূর্ণ পারা শেষ" : "সম্পূর্ণ শেষ";
+
+        const isComplete = wizard.completionType === "মুকাম্মাল";
+        const isPartial = wizard.completionType === partialLabel;
+
+        let inputArea = "";
+        if (isPartial) {
+          if (wizard.isQaida) {
+            inputArea = `
+              <label class="field-lbl">কত পৃষ্ঠা বা লাইন পর্যন্ত পড়েছে?</label>
+              <input type="text" id="detailInput" class="text-in" placeholder="যেমন: পৃষ্ঠা ৫, লাইন ৪ পর্যন্ত">`;
+          } else if (wizard.isQuranNazeraOnly) {
+            inputArea = `
+              <label class="field-lbl">সূরা / পৃষ্ঠা / আয়াত নম্বর লিখুন</label>
+              <input type="text" id="detailInput" class="text-in" placeholder="যেমন: সূরা আলে ইমরান, আয়াত ৫০ পর্যন্ত">`;
+          } else {
+            inputArea = `
+              <div class="two-grid" style="margin-bottom:0;">
+                <div>
+                  <label class="field-lbl">শুরু আয়াত (ঐচ্ছিক)</label>
+                  <input type="text" inputmode="numeric" id="ayahStart" class="text-in" placeholder="যেমন: ১">
+                </div>
+                <div>
+                  <label class="field-lbl">কত আয়াত পর্যন্ত? (সর্বোচ্চ ${toBn(wizard.maxAyah)})</label>
+                  <input type="text" inputmode="numeric" id="ayahEnd" class="text-in" placeholder="যেমন: ১৫">
+                </div>
+              </div>`;
+          }
+        }
+
+        const readyToSubmit = isComplete || isPartial;
+        const qualityAndSubmit = readyToSubmit ? `
+          <label class="field-lbl" style="margin-top:14px;">পড়ার মান (ঐচ্ছিক)</label>
+          <div class="quality-row">
+            <button type="button" class="q-chip ${wizard.quality==='উত্তম'?'active':''}" onclick="pickQuality('উত্তম')">🌟 উত্তম</button>
+            <button type="button" class="q-chip ${wizard.quality==='সাধারণ'?'active':''}" onclick="pickQuality('সাধারণ')">👍 সাধারণ</button>
+            <button type="button" class="q-chip ${wizard.quality==='আবার পড়া'?'active':''}" onclick="pickQuality('আবার পড়া')">🔁 আবার পড়া</button>
+          </div>
+          <label class="field-lbl">মন্তব্য (ঐচ্ছিক)</label>
+          <input type="text" id="notesInput" class="text-in" placeholder="ছোট কোনো নোট থাকলে লিখুন...">
+          <button type="button" id="submitReportBtn" class="primary-btn" style="margin-top:14px;" onclick="submitReport()">✅ রিপোর্ট সাবমিট করুন</button>` : "";
+
+        body.innerHTML = `
+          <div class="step-title">কতটুকু পড়েছে?</div>
+          <div class="two-grid">
+            <button type="button" class="big-choice ${isComplete?'selected':''}" onclick="pickCompletion('মুকাম্মাল')">
+              মুকাম্মাল<span>${completeSub}</span>
+            </button>
+            <button type="button" class="big-choice ${isPartial?'selected':''}" onclick="pickCompletion('${partialLabel}')">
+              ${partialLabel}<span>${partialSub}</span>
+            </button>
+          </div>
+          ${inputArea}
+          ${qualityAndSubmit}`;
+      }
+    }
+
+    function renderScrollItems(kind) {
+      const box = document.getElementById("scrollItems");
+      if (!box) return;
+      const q = (wizard.surahFilter || "").trim().toLowerCase();
+      if (kind === "para") {
+        const list = QURAN_PARAS_2_28.filter(p =>
+          String(p.no).includes(q) || p.name.toLowerCase().includes(q)
+        );
+        box.innerHTML = list.length ? list.map(p => `
+          <button type="button" class="item-btn" onclick="pickPara(${p.no})">
+            <span>${escapeHtml(p.name)}</span>
+            <span class="item-sub">নাজেরা ›</span>
+          </button>`).join("") : `<div class="empty-msg">কোনো পারা পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      const arr = kind === "amma" ? AMMA_PARA_SURAHS : PARA_29_SURAHS;
+      const list = arr.filter(s =>
+        String(s.no).includes(q) || s.name.toLowerCase().includes(q)
+      );
+      box.innerHTML = list.length ? list.map(s => `
+        <button type="button" class="item-btn" onclick="pickSurah('${kind}', ${s.no})">
+          <span>${toBn(s.no)}. ${escapeHtml(s.name)}</span>
+          <span class="item-sub">${toBn(s.ayahs)} আয়াত</span>
+        </button>`).join("") : `<div class="empty-msg">কোনো সূরা পাওয়া যায়নি।</div>`;
+    }
+
+    function pickCategory(type) {
+      wizard.itemName = "";
+      wizard.mode = "";
+      wizard.completionType = "";
+      wizard.maxAyah = 0;
+      wizard.surahFilter = "";
+      wizard.isPara1 = false;
+      wizard.isQuranNazeraOnly = false;
+      wizard.isQaida = false;
+
+      if (type === "qaida") {
+        wizard.category = "নূরানী কায়দা";
+        wizard.isQaida = true;
+        pushWizardStep("item");
+      } else if (type === "amma") {
+        wizard.category = "আম্মা পারা";
+        pushWizardStep("item");
+      } else if (type === "para1") {
+        wizard.category = "১ম পারা (আলিফ-লাম-মীম)";
+        wizard.isPara1 = true;
+        wizard.itemName = "সূরা আল-বাকারা";
+        wizard.maxAyah = 141;
+        pushWizardStep("mode");
+      } else if (type === "para29") {
+        wizard.category = "২৯তম পারা";
+        pushWizardStep("item");
+      } else if (type === "quran") {
+        wizard.category = "কোরআন শরীফ (পারা ২–২৮)";
+        wizard.isQuranNazeraOnly = true;
+        pushWizardStep("item");
+      }
+    }
+
+    function pickQaida(lessonNo) {
+      wizard.itemName = `তখতি নং ${toBn(lessonNo)}`;
+      wizard.mode = "";
+      wizard.completionType = "";
+      pushWizardStep("mode");
+    }
+
+    function pickSurah(kind, no) {
+      const arr = kind === "amma" ? AMMA_PARA_SURAHS : PARA_29_SURAHS;
+      const found = arr.find(s => s.no === no);
+      if (!found) return;
+      wizard.itemName = found.name;
+      wizard.maxAyah = found.ayahs;
+      wizard.mode = "";
+      wizard.completionType = "";
+      pushWizardStep("mode");
+    }
+
+    function setPara1Surah(name, maxA) {
+      wizard.itemName = name;
+      wizard.maxAyah = maxA;
+      renderWizard();
+    }
+
+    function pickPara(paraNo) {
+      const found = QURAN_PARAS_2_28.find(p => p.no === paraNo);
+      if (!found) return;
+      wizard.itemName = found.name;
+      wizard.mode = "নাজেরা";
+      wizard.completionType = "";
+      pushWizardStep("completion");
+    }
+
+    function pickMode(m) {
+      wizard.mode = m;
+      wizard.completionType = "";
+      pushWizardStep("completion");
+    }
+
+    function pickCompletion(cType) {
+      wizard.completionType = cType;
+      renderWizard();
+      setTimeout(() => {
+        const inp = document.getElementById("ayahEnd") || document.getElementById("detailInput");
+        if (inp) inp.focus();
+      }, 60);
+    }
+
+    function pickQuality(q) {
+      // ইনপুট ফিল্ডের লেখা যেন মুছে না যায় সেজন্য শুধু বাটনের ক্লাস আপডেট করা হচ্ছে
+      wizard.quality = q;
+      document.querySelectorAll(".q-chip").forEach(btn => {
+        btn.classList.toggle("active", btn.innerText.includes(q));
+      });
+    }
+
+    function submitReport() {
+      if (isSubmitting) return;
+
+      let ayahDetail = "সম্পূর্ণ";
+      if (wizard.completionType !== "মুকাম্মাল") {
+        if (wizard.isQaida || wizard.isQuranNazeraOnly) {
+          const val = (document.getElementById("detailInput") ? document.getElementById("detailInput").value : "").trim();
+          if (!val) {
+            showToast("অনুগ্রহ করে কতটুকু পড়েছে লিখুন।", "err");
+            return;
+          }
+          ayahDetail = val;
+        } else {
+          const sRaw = normalizeDigits(document.getElementById("ayahStart") ? document.getElementById("ayahStart").value : "");
+          const eRaw = normalizeDigits(document.getElementById("ayahEnd") ? document.getElementById("ayahEnd").value : "");
+          const endNum = parseInt(eRaw, 10);
+          if (!eRaw || isNaN(endNum) || endNum < 1) {
+            showToast("সঠিক আয়াত নম্বর লিখুন।", "err");
+            return;
+          }
+          if (wizard.maxAyah && endNum > wizard.maxAyah) {
+            showToast(`এই সূরায় সর্বোচ্চ ${toBn(wizard.maxAyah)} আয়াত আছে।`, "err");
+            return;
+          }
+          if (sRaw) {
+            const startNum = parseInt(sRaw, 10);
+            if (isNaN(startNum) || startNum < 1 || startNum > endNum) {
+              showToast("শুরুর আয়াত নম্বর সঠিক নয়।", "err");
+              return;
+            }
+            ayahDetail = `আয়াত ${toBn(startNum)}–${toBn(endNum)}`;
+          } else {
+            ayahDetail = `আয়াত ${toBn(endNum)} পর্যন্ত`;
+          }
+        }
+      } else if (wizard.maxAyah > 0) {
+        ayahDetail = `সম্পূর্ণ (${toBn(wizard.maxAyah)} আয়াত)`;
+      }
+
+      const notes = (document.getElementById("notesInput") ? document.getElementById("notesInput").value : "").trim();
+      const btn = document.getElementById("submitReportBtn");
+      isSubmitting = true;
+      btn.disabled = true;
+      btn.innerText = "⏳ সেভ হচ্ছে...";
+
+      const qs = new URLSearchParams({
+        action: "addReport",
+        tid: authTeacher.id,
+        pin: authTeacher.pin,
+        studentId: selectedStudent.id,
+        category: wizard.category,
+        itemName: wizard.itemName,
+        mode: wizard.mode,
+        completionType: wizard.completionType,
+        ayahDetail: ayahDetail,
+        quality: wizard.quality,
+        notes: notes
+      });
+
+      fetch(`${SCRIPT_URL}?${qs.toString()}`)
+        .then(r => r.json())
+        .then(data => {
+          isSubmitting = false;
+          btn.disabled = false;
+          btn.innerText = "✅ রিপোর্ট সাবমিট করুন";
+
+          if (!data.success) {
+            if (data.authFailed) {
+              doLogout();
+              return;
+            }
+            showToast(data.message || "সেভ করা যায়নি!", "err");
+            return;
+          }
+
+          selectedStudent.todayCount = (selectedStudent.todayCount || 0) + 1;
+          selectedStudent.lastReport = data.report;
+          myTodayCount++;
+          document.getElementById("myTodayBadge").innerText = `আজ আমার: ${toBn(myTodayCount)}টি`;
+
+          hideAllViews();
+          document.getElementById("viewSuccess").style.display = "block";
+          document.getElementById("successSummary").innerHTML = `
+            <strong>${escapeHtml(selectedStudent.name)} (ID: ${escapeHtml(selectedStudent.id)})</strong><br>
+            ${escapeHtml(wizard.category)} • ${escapeHtml(wizard.itemName)}<br>
+            ${escapeHtml(wizard.mode)} • ${escapeHtml(ayahDetail)}
+            ${wizard.quality ? `<br>মান: ${escapeHtml(wizard.quality)}` : ""}`;
+          window.scrollTo(0, 0);
+        })
+        .catch(() => {
+          isSubmitting = false;
+          btn.disabled = false;
+          btn.innerText = "✅ রিপোর্ট সাবমিট করুন";
+          showToast("নেটওয়ার্ক সমস্যা! আবার চেষ্টা করুন।", "err");
+        });
+    }
+  </script>
+</body>
+</html>
