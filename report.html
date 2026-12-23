@@ -285,7 +285,7 @@
     }
     .num-btn:active { background: #064e3b; color: #fff; border-color: #064e3b; }
 
-    /* সূরা / পারা স্ক্রল তালিকা */
+    /* সূরা / পারা / দোয়া স্ক্রল তালিকা */
     .scroll-list {
       max-height: 56vh;
       overflow-y: auto;
@@ -499,8 +499,21 @@
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxun6ajQJK2DtCQwMvoHPR1fNGw368QROJWP4uH4a6z6wIymU_IW7pN3Kj3eNvNqS3mdA/exec";
     const AUTH_STORAGE_KEY = "alabraar_teacher_auth";
 
-    // নূরানী কায়দার মোট তখতি / লেসন সংখ্যা (পরে সঠিক সংখ্যা জানালে শুধু এই মানটি বদলাবেন)
-    const QAIDA_MAX_LESSONS = 17;
+    // নূরানী কায়দার মোট তখতি সংখ্যা (১ থেকে ১৫)
+    const QAIDA_MAX_LESSONS = 15;
+
+    // নূরানী কায়দার পরের অধ্যায় — নামাজের দোয়া সমূহ (৯টি)
+    const NAMAZ_DUAS = [
+      { name: "দোয়ায়ে সানা", ayahs: 0 },
+      { name: "সূরা ফাতিহা", ayahs: 7 },
+      { name: "সূরা কাউসার", ayahs: 3 },
+      { name: "সূরা ইখলাস", ayahs: 4 },
+      { name: "তাসবিহাত", ayahs: 0 },
+      { name: "আত্তাহিয়াত", ayahs: 0 },
+      { name: "দরুদ শরীফ", ayahs: 0 },
+      { name: "দোয়ায়ে মাসুরা", ayahs: 0 },
+      { name: "দোয়ায়ে কুনুত", ayahs: 0 }
+    ];
 
     // আম্মা পারা (৩০তম পারা) — সূরা নাবা (৭৮) থেকে সূরা নাস (১১৪), মোট ৩৭টি সূরা
     const AMMA_PARA_SURAHS = [
@@ -597,7 +610,7 @@
     let isSubmitting = false;
 
     let wizard = {
-      step: "category", // category | item | mode | completion | submit
+      step: "category", // category | item | namazDua | mode | completion
       history: [],
       category: "",
       itemName: "",
@@ -605,6 +618,7 @@
       isPara1: false,
       isQuranNazeraOnly: false,
       isQaida: false,
+      isNamazDua: false,
       mode: "",
       completionType: "",
       quality: "উত্তম",
@@ -629,6 +643,10 @@
       return String(s || "").replace(/[০-৯]/g, d => map[d]).trim();
     }
 
+    function isRealMode(m) {
+      return Boolean(m && m !== "—" && m !== "-");
+    }
+
     function showToast(msg, type) {
       const el = document.getElementById("toast");
       el.innerText = msg;
@@ -640,7 +658,12 @@
 
     function formatLastReportLine(rep) {
       if (!rep) return "এখনো কোনো পড়ার রিপোর্ট নেই";
-      const parts = [rep.category, rep.itemName, rep.mode, rep.ayahDetail || rep.completionType].filter(Boolean);
+      const parts = [
+        rep.category,
+        rep.itemName,
+        isRealMode(rep.mode) ? rep.mode : "",
+        rep.ayahDetail || rep.completionType
+      ].filter(Boolean);
       return `${rep.date}: ${parts.join(" • ")}`;
     }
 
@@ -848,7 +871,9 @@
             return;
           }
           box.innerHTML = data.reports.map(r => {
-            const mCls = r.mode === "হিফজ" ? "tag-hifz" : "tag-nazera";
+            const modeTag = isRealMode(r.mode)
+              ? `<span class="tag ${r.mode === "হিফজ" ? "tag-hifz" : "tag-nazera"}">${escapeHtml(r.mode)}</span>`
+              : "";
             const qCls = r.quality === "উত্তম" ? "tag-good" : (r.quality === "আবার পড়া" ? "tag-repeat" : "");
             return `<div class="history-item">
               <div class="h-top">
@@ -856,7 +881,7 @@
                 <span style="color:#64748b; font-size:12px;">${escapeHtml(r.date)}</span>
               </div>
               <div class="h-sub">
-                <span class="tag ${mCls}">${escapeHtml(r.mode)}</span>
+                ${modeTag}
                 <span class="tag">${escapeHtml(r.ayahDetail || r.completionType)}</span>
                 ${r.quality ? `<span class="tag ${qCls}">${escapeHtml(r.quality)}</span>` : ""}
                 <span style="color:#64748b; font-size:11px;">• ${escapeHtml(r.teacherName || r.teacherId)}</span>
@@ -881,6 +906,7 @@
         isPara1: false,
         isQuranNazeraOnly: false,
         isQaida: false,
+        isNamazDua: false,
         mode: "",
         completionType: "",
         quality: "উত্তম",
@@ -892,9 +918,10 @@
       window.scrollTo(0, 0);
     }
 
-    function pushWizardStep(nextStep) {
-      wizard.history.push(wizard.step);
-      wizard.step = nextStep;
+    function goToStep(nextStep, updates) {
+      const { history, ...snap } = wizard;
+      history.push(snap);
+      wizard = Object.assign({}, wizard, updates || {}, { step: nextStep, history: history });
       renderWizard();
       window.scrollTo(0, 0);
     }
@@ -904,7 +931,8 @@
         backToSelectedStudent();
         return;
       }
-      wizard.step = wizard.history.pop();
+      const prev = wizard.history.pop();
+      wizard = Object.assign({}, prev, { history: wizard.history });
       renderWizard();
       window.scrollTo(0, 0);
     }
@@ -913,7 +941,7 @@
       const bc = [selectedStudent.name];
       if (wizard.category) bc.push(wizard.category);
       if (wizard.itemName) bc.push(wizard.itemName);
-      if (wizard.mode) bc.push(wizard.mode);
+      if (isRealMode(wizard.mode)) bc.push(wizard.mode);
       document.getElementById("wizardBreadcrumb").innerText = bc.join(" › ");
 
       const body = document.getElementById("wizardBody");
@@ -923,7 +951,7 @@
           <div class="step-title">কোন ক্যাটাগরির রিপোর্ট দেবেন?</div>
           <div class="cat-list">
             <button type="button" class="cat-btn" onclick="pickCategory('qaida')">
-              <div><div class="cat-title">১. নূরানী কায়দা</div><div class="cat-sub">তখতি / লেসন ১ – ${toBn(QAIDA_MAX_LESSONS)}</div></div>
+              <div><div class="cat-title">১. নূরানী কায়দা</div><div class="cat-sub">তখতি ১ – ${toBn(QAIDA_MAX_LESSONS)} ও নামাজের দোয়া সমূহ</div></div>
               <div class="cat-arrow">›</div>
             </button>
             <button type="button" class="cat-btn" onclick="pickCategory('amma')">
@@ -952,7 +980,18 @@
           for (let i = 1; i <= QAIDA_MAX_LESSONS; i++) {
             btns += `<button type="button" class="num-btn" onclick="pickQaida(${i})">${toBn(i)}</button>`;
           }
-          body.innerHTML = `<div class="step-title">তখতি / লেসন নম্বর বেছে নিন</div><div class="num-grid">${btns}</div>`;
+          body.innerHTML = `
+            <div class="step-title">তখতি নম্বর বেছে নিন (১ – ${toBn(QAIDA_MAX_LESSONS)})</div>
+            <div class="num-grid">${btns}</div>
+            <div style="margin-top:16px; border-top:1px solid #e2e8f0; padding-top:14px;">
+              <button type="button" class="cat-btn" style="background:#ecfdf5; border-color:#10b981;" onclick="openNamazDua()">
+                <div>
+                  <div class="cat-title" style="color:#065f46;">নামাজের দোয়া সমূহ</div>
+                  <div class="cat-sub">দোয়ায়ে সানা থেকে দোয়ায়ে কুনুত (${toBn(NAMAZ_DUAS.length)}টি) — হিফজ / নাজেরা</div>
+                </div>
+                <div class="cat-arrow">›</div>
+              </button>
+            </div>`;
           return;
         }
 
@@ -971,6 +1010,18 @@
           <input type="text" class="search-box" placeholder="সূরার নাম খুঁজুন..." value="${escapeHtml(wizard.surahFilter)}" oninput="wizard.surahFilter=this.value; renderScrollItems('${src}');">
           <div id="scrollItems" class="scroll-list"></div>`;
         renderScrollItems(src);
+        return;
+      }
+
+      if (wizard.step === "namazDua") {
+        const listHtml = NAMAZ_DUAS.map((item, idx) => `
+          <button type="button" class="item-btn" onclick="pickNamazDua(${idx})">
+            <span>${toBn(idx + 1)}. ${escapeHtml(item.name)}</span>
+            <span class="item-sub">${item.ayahs > 0 ? toBn(item.ayahs) + " আয়াত" : "হিফজ / নাজেরা"} ›</span>
+          </button>`).join("");
+        body.innerHTML = `
+          <div class="step-title">নামাজের দোয়া সমূহ নির্বাচন করুন</div>
+          <div class="scroll-list">${listHtml}</div>`;
         return;
       }
 
@@ -995,12 +1046,13 @@
       }
 
       if (wizard.step === "completion") {
+        const isFreeTextPartial = wizard.isQaida || wizard.isQuranNazeraOnly || (wizard.isNamazDua && wizard.maxAyah === 0);
         const partialLabel = wizard.isQaida
           ? "আংশিক / লাইন"
-          : (wizard.isQuranNazeraOnly ? "নির্দিষ্ট অংশ" : "আয়াত নম্বর");
+          : (wizard.isQuranNazeraOnly ? "নির্দিষ্ট অংশ" : (isFreeTextPartial ? "আংশিক" : "আয়াত নম্বর"));
         const partialSub = wizard.isQaida
           ? "পৃষ্ঠা বা লাইন লিখুন"
-          : (wizard.isQuranNazeraOnly ? "সূরা / পৃষ্ঠা / আয়াত" : `মোট ${toBn(wizard.maxAyah)} আয়াত`);
+          : (wizard.isQuranNazeraOnly ? "সূরা / পৃষ্ঠা / আয়াত" : (isFreeTextPartial ? "অংশ বা লাইন লিখুন" : `মোট ${toBn(wizard.maxAyah)} আয়াত`));
         const completeSub = wizard.isQuranNazeraOnly ? "পূর্ণ পারা শেষ" : "সম্পূর্ণ শেষ";
 
         const isComplete = wizard.completionType === "মুকাম্মাল";
@@ -1016,6 +1068,10 @@
             inputArea = `
               <label class="field-lbl">সূরা / পৃষ্ঠা / আয়াত নম্বর লিখুন</label>
               <input type="text" id="detailInput" class="text-in" placeholder="যেমন: সূরা আলে ইমরান, আয়াত ৫০ পর্যন্ত">`;
+          } else if (wizard.isNamazDua && wizard.maxAyah === 0) {
+            inputArea = `
+              <label class="field-lbl">কতটুকু পড়েছে লিখুন</label>
+              <input type="text" id="detailInput" class="text-in" placeholder="যেমন: অর্ধেক / প্রথম ২ লাইন পর্যন্ত">`;
           } else {
             inputArea = `
               <div class="two-grid" style="margin-bottom:0;">
@@ -1044,7 +1100,7 @@
           <button type="button" id="submitReportBtn" class="primary-btn" style="margin-top:14px;" onclick="submitReport()">✅ রিপোর্ট সাবমিট করুন</button>` : "";
 
         body.innerHTML = `
-          <div class="step-title">কতটুকু পড়েছে?</div>
+          <div class="step-title">${wizard.isQaida ? "রিপোর্ট সাবমিট করুন" : "কতটুকু পড়েছে?"}</div>
           <div class="two-grid">
             <button type="button" class="big-choice ${isComplete?'selected':''}" onclick="pickCompletion('মুকাম্মাল')">
               মুকাম্মাল<span>${completeSub}</span>
@@ -1086,54 +1142,85 @@
     }
 
     function pickCategory(type) {
-      wizard.itemName = "";
-      wizard.mode = "";
-      wizard.completionType = "";
-      wizard.maxAyah = 0;
-      wizard.surahFilter = "";
-      wizard.isPara1 = false;
-      wizard.isQuranNazeraOnly = false;
-      wizard.isQaida = false;
+      const reset = {
+        itemName: "",
+        mode: "",
+        completionType: "",
+        maxAyah: 0,
+        surahFilter: "",
+        isPara1: false,
+        isQuranNazeraOnly: false,
+        isQaida: false,
+        isNamazDua: false
+      };
 
       if (type === "qaida") {
-        wizard.category = "নূরানী কায়দা";
-        wizard.isQaida = true;
-        pushWizardStep("item");
+        goToStep("item", Object.assign(reset, { category: "নূরানী কায়দা", isQaida: true }));
       } else if (type === "amma") {
-        wizard.category = "আম্মা পারা";
-        pushWizardStep("item");
+        goToStep("item", Object.assign(reset, { category: "আম্মা পারা" }));
       } else if (type === "para1") {
-        wizard.category = "১ম পারা (আলিফ-লাম-মীম)";
-        wizard.isPara1 = true;
-        wizard.itemName = "সূরা আল-বাকারা";
-        wizard.maxAyah = 141;
-        pushWizardStep("mode");
+        goToStep("mode", Object.assign(reset, {
+          category: "১ম পারা (আলিফ-লাম-মীম)",
+          isPara1: true,
+          itemName: "সূরা আল-বাকারা",
+          maxAyah: 141
+        }));
       } else if (type === "para29") {
-        wizard.category = "২৯তম পারা";
-        pushWizardStep("item");
+        goToStep("item", Object.assign(reset, { category: "২৯তম পারা" }));
       } else if (type === "quran") {
-        wizard.category = "কোরআন শরীফ (পারা ২–২৮)";
-        wizard.isQuranNazeraOnly = true;
-        pushWizardStep("item");
+        goToStep("item", Object.assign(reset, { category: "কোরআন শরীফ (পারা ২–২৮)", isQuranNazeraOnly: true }));
       }
     }
 
     function pickQaida(lessonNo) {
-      wizard.itemName = `তখতি নং ${toBn(lessonNo)}`;
-      wizard.mode = "";
-      wizard.completionType = "";
-      pushWizardStep("mode");
+      // তখতি ১–১৫: হিফজ/নাজেরা ছাড়া সরাসরি সাবমিট স্ক্রিনে যায় (মুকাম্মাল আগে থেকেই সিলেক্ট থাকে)
+      goToStep("completion", {
+        itemName: `তখতি নং ${toBn(lessonNo)}`,
+        mode: "—",
+        completionType: "মুকাম্মাল",
+        maxAyah: 0,
+        isQaida: true,
+        isNamazDua: false
+      });
+    }
+
+    function openNamazDua() {
+      goToStep("namazDua", {
+        category: "নামাজের দোয়া সমূহ",
+        isQaida: false,
+        isNamazDua: true,
+        itemName: "",
+        mode: "",
+        completionType: "",
+        maxAyah: 0,
+        surahFilter: ""
+      });
+    }
+
+    function pickNamazDua(idx) {
+      const found = NAMAZ_DUAS[idx];
+      if (!found) return;
+      goToStep("mode", {
+        category: "নামাজের দোয়া সমূহ",
+        isQaida: false,
+        isNamazDua: true,
+        itemName: found.name,
+        maxAyah: found.ayahs,
+        mode: "",
+        completionType: ""
+      });
     }
 
     function pickSurah(kind, no) {
       const arr = kind === "amma" ? AMMA_PARA_SURAHS : PARA_29_SURAHS;
       const found = arr.find(s => s.no === no);
       if (!found) return;
-      wizard.itemName = found.name;
-      wizard.maxAyah = found.ayahs;
-      wizard.mode = "";
-      wizard.completionType = "";
-      pushWizardStep("mode");
+      goToStep("mode", {
+        itemName: found.name,
+        maxAyah: found.ayahs,
+        mode: "",
+        completionType: ""
+      });
     }
 
     function setPara1Surah(name, maxA) {
@@ -1145,16 +1232,18 @@
     function pickPara(paraNo) {
       const found = QURAN_PARAS_2_28.find(p => p.no === paraNo);
       if (!found) return;
-      wizard.itemName = found.name;
-      wizard.mode = "নাজেরা";
-      wizard.completionType = "";
-      pushWizardStep("completion");
+      goToStep("completion", {
+        itemName: found.name,
+        mode: "নাজেরা",
+        completionType: ""
+      });
     }
 
     function pickMode(m) {
-      wizard.mode = m;
-      wizard.completionType = "";
-      pushWizardStep("completion");
+      goToStep("completion", {
+        mode: m,
+        completionType: ""
+      });
     }
 
     function pickCompletion(cType) {
@@ -1178,7 +1267,7 @@
 
       let ayahDetail = "সম্পূর্ণ";
       if (wizard.completionType !== "মুকাম্মাল") {
-        if (wizard.isQaida || wizard.isQuranNazeraOnly) {
+        if (wizard.isQaida || wizard.isQuranNazeraOnly || (wizard.isNamazDua && wizard.maxAyah === 0)) {
           const val = (document.getElementById("detailInput") ? document.getElementById("detailInput").value : "").trim();
           if (!val) {
             showToast("অনুগ্রহ করে কতটুকু পড়েছে লিখুন।", "err");
@@ -1253,12 +1342,13 @@
           myTodayCount++;
           document.getElementById("myTodayBadge").innerText = `আজ আমার: ${toBn(myTodayCount)}টি`;
 
+          const modeText = isRealMode(wizard.mode) ? `${escapeHtml(wizard.mode)} • ` : "";
           hideAllViews();
           document.getElementById("viewSuccess").style.display = "block";
           document.getElementById("successSummary").innerHTML = `
             <strong>${escapeHtml(selectedStudent.name)} (ID: ${escapeHtml(selectedStudent.id)})</strong><br>
             ${escapeHtml(wizard.category)} • ${escapeHtml(wizard.itemName)}<br>
-            ${escapeHtml(wizard.mode)} • ${escapeHtml(ayahDetail)}
+            ${modeText}${escapeHtml(ayahDetail)}
             ${wizard.quality ? `<br>মান: ${escapeHtml(wizard.quality)}` : ""}`;
           window.scrollTo(0, 0);
         })
