@@ -99,6 +99,19 @@
 
     .container { padding: 14px; }
 
+    .warn-banner {
+      display: none;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
     /* সার্চ ও ফিল্টার */
     .search-box {
       width: 100%;
@@ -151,7 +164,7 @@
     }
     .student-card:active { transform: scale(0.99); background: #ecfdf5; }
     .id-pill {
-      min-width: 48px;
+      min-width: 50px;
       height: 44px;
       border-radius: 10px;
       background: #ecfdf5;
@@ -162,7 +175,7 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      padding: 0 6px;
+      padding: 0 8px;
     }
     .st-info { flex: 1; min-width: 0; }
     .st-name { font-size: 15px; font-weight: 700; color: #0f172a; }
@@ -267,6 +280,32 @@
     .cat-sub { font-size: 12px; color: #64748b; margin-top: 3px; }
     .cat-arrow { font-size: 18px; color: #064e3b; font-weight: 700; }
 
+    /* সূরা / পারা সুইচার ট্যাব */
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+    .sub-tab-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      background: #064e3b;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(6, 78, 59, 0.25);
+    }
+
     /* কায়দা গ্রিড */
     .num-grid {
       display: grid;
@@ -287,7 +326,7 @@
 
     /* সূরা / পারা / দোয়া স্ক্রল তালিকা */
     .scroll-list {
-      max-height: 56vh;
+      max-height: 55vh;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -311,7 +350,15 @@
       gap: 8px;
     }
     .item-btn:active { background: #ecfdf5; border-color: #059669; }
-    .item-sub { font-size: 12px; color: #64748b; font-weight: 600; flex-shrink: 0; }
+    .item-main { min-width: 0; line-height: 1.3; }
+    .item-sub {
+      font-size: 11px;
+      color: #475569;
+      font-weight: 600;
+      flex-shrink: 0;
+      text-align: right;
+      line-height: 1.35;
+    }
 
     /* বড় টগল বাটন (হিফজ/নাজেরা, মুকাম্মাল/আয়াত) */
     .two-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
@@ -435,7 +482,10 @@
     <div class="container">
       <!-- ভিউ ১: ছাত্র সার্চ -->
       <div id="viewSearch">
-        <input type="text" id="searchBox" class="search-box" placeholder="🔍 ছাত্রের ID বা নাম লিখুন..." oninput="renderStudentList()">
+        <div id="cardWarnBox" class="warn-banner">
+          ⚠️ কলাম F (কার্ড নং) ডেটা পাওয়া যায়নি — অনুগ্রহ করে Google Apps Script-এ নতুন Code.gs সেভ করে Manage deployments → Edit → New version → Deploy করুন।
+        </div>
+        <input type="text" id="searchBox" class="search-box" placeholder="🔍 কার্ড নং (কলাম F) বা ছাত্রের নাম লিখুন..." oninput="renderStudentList()">
         <div class="filter-row">
           <button type="button" class="chip active" data-f="all" onclick="setListFilter('all')">সকল</button>
           <button type="button" class="chip" data-f="pending" onclick="setListFilter('pending')">বাকি আছে</button>
@@ -455,7 +505,7 @@
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
             <div>
               <div id="selStName" style="font-size:20px; font-weight:800; color:#0f172a;">-</div>
-              <div id="selStMeta" style="font-size:13px; color:#64748b; margin-top:3px;">ID: -</div>
+              <div id="selStMeta" style="font-size:13px; color:#64748b; margin-top:3px;">কার্ড নং: -</div>
             </div>
             <span id="selStTodayBadge" class="done-badge" style="display:none;"></span>
           </div>
@@ -517,62 +567,129 @@
 
     // আম্মা পারা (৩০তম পারা) — সূরা নাবা (৭৮) থেকে সূরা নাস (১১৪), মোট ৩৭টি সূরা
     const AMMA_PARA_SURAHS = [
-      { no: 78, name: "সূরা আন-নাবা", ayahs: 40 },
-      { no: 79, name: "সূরা আন-নাযিয়াত", ayahs: 46 },
-      { no: 80, name: "সূরা আবাসা", ayahs: 42 },
-      { no: 81, name: "সূরা আত-তাকভীর", ayahs: 29 },
-      { no: 82, name: "সূরা আল-ইনফিতার", ayahs: 19 },
-      { no: 83, name: "সূরা আল-মুতাফফিফীন", ayahs: 36 },
-      { no: 84, name: "সূরা আল-ইনশিকাক", ayahs: 25 },
-      { no: 85, name: "সূরা আল-বুরুজ", ayahs: 22 },
-      { no: 86, name: "সূরা আত-তারিক", ayahs: 17 },
-      { no: 87, name: "সূরা আল-আ'লা", ayahs: 19 },
-      { no: 88, name: "সূরা আল-গাশিয়াহ", ayahs: 26 },
-      { no: 89, name: "সূরা আল-ফাজর", ayahs: 30 },
-      { no: 90, name: "সূরা আল-বালাদ", ayahs: 20 },
-      { no: 91, name: "সূরা আশ-শামস", ayahs: 15 },
-      { no: 92, name: "সূরা আল-লাইল", ayahs: 21 },
-      { no: 93, name: "সূরা আদ-দুহা", ayahs: 11 },
-      { no: 94, name: "সূরা আল-ইনশিরাহ", ayahs: 8 },
-      { no: 95, name: "সূরা আত-তীন", ayahs: 8 },
-      { no: 96, name: "সূরা আল-আলাক", ayahs: 19 },
-      { no: 97, name: "সূরা আল-কদর", ayahs: 5 },
-      { no: 98, name: "সূরা আল-বাইয়্যিনাহ", ayahs: 8 },
-      { no: 99, name: "সূরা আয-যিলযাল", ayahs: 8 },
-      { no: 100, name: "সূরা আল-আদিয়াত", ayahs: 11 },
-      { no: 101, name: "সূরা আল-কারিয়াহ", ayahs: 11 },
-      { no: 102, name: "সূরা আত-তাকাসুর", ayahs: 8 },
-      { no: 103, name: "সূরা আল-আসর", ayahs: 3 },
-      { no: 104, name: "সূরা আল-হুমাযাহ", ayahs: 9 },
-      { no: 105, name: "সূরা আল-ফীল", ayahs: 5 },
-      { no: 106, name: "সূরা কুরাইশ", ayahs: 4 },
-      { no: 107, name: "সূরা আল-মাউন", ayahs: 7 },
-      { no: 108, name: "সূরা আল-কাওসার", ayahs: 3 },
-      { no: 109, name: "সূরা আল-কাফিরুন", ayahs: 6 },
-      { no: 110, name: "সূরা আন-নাসর", ayahs: 3 },
-      { no: 111, name: "সূরা আল-লাহাব", ayahs: 5 },
-      { no: 112, name: "সূরা আল-ইখলাস", ayahs: 4 },
-      { no: 113, name: "সূরা আল-ফালাক", ayahs: 5 },
-      { no: 114, name: "সূরা আন-নাস", ayahs: 6 }
+      { no: 78, name: "সূরা আন-নাবা", ayahs: 40, en: "naba" },
+      { no: 79, name: "সূরা আন-নাযিয়াত", ayahs: 46, en: "naziat" },
+      { no: 80, name: "সূরা আবাসা", ayahs: 42, en: "abasa" },
+      { no: 81, name: "সূরা আত-তাকভীর", ayahs: 29, en: "takwir takvir" },
+      { no: 82, name: "সূরা আল-ইনফিতার", ayahs: 19, en: "infitar" },
+      { no: 83, name: "সূরা আল-মুতাফফিফীন", ayahs: 36, en: "mutaffifin" },
+      { no: 84, name: "সূরা আল-ইনশিকাক", ayahs: 25, en: "inshiqaq inshikak" },
+      { no: 85, name: "সূরা আল-বুরুজ", ayahs: 22, en: "buruj" },
+      { no: 86, name: "সূরা আত-তারিক", ayahs: 17, en: "tariq tarik" },
+      { no: 87, name: "সূরা আল-আ'লা", ayahs: 19, en: "ala" },
+      { no: 88, name: "সূরা আল-গাশিয়াহ", ayahs: 26, en: "ghashiyah gashia" },
+      { no: 89, name: "সূরা আল-ফাজর", ayahs: 30, en: "fajr" },
+      { no: 90, name: "সূরা আল-বালাদ", ayahs: 20, en: "balad" },
+      { no: 91, name: "সূরা আশ-শামস", ayahs: 15, en: "shams" },
+      { no: 92, name: "সূরা আল-লাইল", ayahs: 21, en: "lail layl" },
+      { no: 93, name: "সূরা আদ-দুহা", ayahs: 11, en: "duha zuha" },
+      { no: 94, name: "সূরা আল-ইনশিরাহ", ayahs: 8, en: "inshirah sharh", alt: "আলাম নাশরাহ শারহ" },
+      { no: 95, name: "সূরা আত-তীন", ayahs: 8, en: "tin teen" },
+      { no: 96, name: "সূরা আল-আলাক", ayahs: 19, en: "alaq alak", alt: "ইকরা" },
+      { no: 97, name: "সূরা আল-কদর", ayahs: 5, en: "qadr qadar kodor" },
+      { no: 98, name: "সূরা আল-বাইয়্যিনাহ", ayahs: 8, en: "bayyinah baiyyina" },
+      { no: 99, name: "সূরা আয-যিলযাল", ayahs: 8, en: "zilzal zalzalah" },
+      { no: 100, name: "সূরা আল-আদিয়াত", ayahs: 11, en: "adiyat adiat" },
+      { no: 101, name: "সূরা আল-কারিয়াহ", ayahs: 11, en: "qariah karia" },
+      { no: 102, name: "সূরা আত-তাকাসুর", ayahs: 8, en: "takathur takasur" },
+      { no: 103, name: "সূরা আল-আসর", ayahs: 3, en: "asr asor" },
+      { no: 104, name: "সূরা আল-হুমাযাহ", ayahs: 9, en: "humazah humaja" },
+      { no: 105, name: "সূরা আল-ফীল", ayahs: 5, en: "fil feel", alt: "আলাম তারা" },
+      { no: 106, name: "সূরা কুরাইশ", ayahs: 4, en: "quraish kurais" },
+      { no: 107, name: "সূরা আল-মাউন", ayahs: 7, en: "maun maoon" },
+      { no: 108, name: "সূরা আল-কাওসার", ayahs: 3, en: "kausar kawthar" },
+      { no: 109, name: "সূরা আল-কাফিরুন", ayahs: 6, en: "kafirun kaferun" },
+      { no: 110, name: "সূরা আন-নাসর", ayahs: 3, en: "nasr", alt: "ইযা জাআ" },
+      { no: 111, name: "সূরা আল-লাহাব", ayahs: 5, en: "lahab masad", alt: "তাব্বাত মাসাদ" },
+      { no: 112, name: "সূরা আল-ইখলাস", ayahs: 4, en: "ikhlas ekhlas", alt: "কুলহু আল্লাহ" },
+      { no: 113, name: "সূরা আল-ফালাক", ayahs: 5, en: "falaq falak" },
+      { no: 114, name: "সূরা আন-নাস", ayahs: 6, en: "nas naas" }
     ];
 
-    // ২৯তম পারা (তাবারাকাল্লাযি) — সূরা মুলক (৬৭) থেকে সূরা মুরসালাত (৭৭), মোট ১১টি সূরা
-    const PARA_29_SURAHS = [
-      { no: 67, name: "সূরা আল-মুলক", ayahs: 30 },
-      { no: 68, name: "সূরা আল-কলম", ayahs: 52 },
-      { no: 69, name: "সূরা আল-হাক্কাহ", ayahs: 52 },
-      { no: 70, name: "সূরা আল-মা'আরিজ", ayahs: 44 },
-      { no: 71, name: "সূরা নূহ", ayahs: 28 },
-      { no: 72, name: "সূরা আল-জিন", ayahs: 28 },
-      { no: 73, name: "সূরা আল-মুযযাম্মিল", ayahs: 20 },
-      { no: 74, name: "সূরা আল-মুদ্দাসসির", ayahs: 56 },
-      { no: 75, name: "সূরা আল-কিয়ামাহ", ayahs: 40 },
-      { no: 76, name: "সূরা আদ-দাহর (আল-ইনসান)", ayahs: 31 },
-      { no: 77, name: "সূরা আল-মুরসালাত", ayahs: 50 }
+    // কোরআন শরীফ (১ম–২৯তম পারা) — সূরা ১ থেকে সূরা ৭৭ (সম্পূর্ণ তালিকা)
+    const QURAN_SURAHS_1_77 = [
+      { no: 1, name: "সূরা আল-ফাতিহা", ayahs: 7, para: "পারা ১", en: "fatihah fatiha", alt: "আলহামদু" },
+      { no: 2, name: "সূরা আল-বাকারা", ayahs: 286, para: "পারা ১–৩", en: "baqarah baqara", alt: "বাক্বারা আলিফ লাম মীম" },
+      { no: 3, name: "সূরা আলে ইমরান", ayahs: 200, para: "পারা ৩–৪", en: "ali imran al imran", alt: "আল ইমরান" },
+      { no: 4, name: "সূরা আন-নিসা", ayahs: 176, para: "পারা ৪–৬", en: "nisa nissa" },
+      { no: 5, name: "সূরা আল-মায়িদাহ", ayahs: 120, para: "পারা ৬–৭", en: "maidah maeda", alt: "মায়েদা মাইদা" },
+      { no: 6, name: "সূরা আল-আনআম", ayahs: 165, para: "পারা ৭–৮", en: "anam an'am" },
+      { no: 7, name: "সূরা আল-আ'রাফ", ayahs: 206, para: "পারা ৮–৯", en: "araf a'raf", alt: "আরাফ" },
+      { no: 8, name: "সূরা আল-আনফাল", ayahs: 75, para: "পারা ৯–১০", en: "anfal" },
+      { no: 9, name: "সূরা আত-তাওবাহ", ayahs: 129, para: "পারা ১০–১১", en: "tawbah tauba baraat", alt: "তওবা বারাআত" },
+      { no: 10, name: "সূরা ইউনুস", ayahs: 109, para: "পারা ১১", en: "yunus younus" },
+      { no: 11, name: "সূরা হুদ", ayahs: 123, para: "পারা ১১–১২", en: "hud hood" },
+      { no: 12, name: "সূরা ইউসুফ", ayahs: 111, para: "পারা ১২–১৩", en: "yusuf yousuf" },
+      { no: 13, name: "সূরা আর-রা'দ", ayahs: 43, para: "পারা ১৩", en: "rad ra'd", alt: "রাদ" },
+      { no: 14, name: "সূরা ইবরাহীম", ayahs: 52, para: "পারা ১৩", en: "ibrahim ebrahim", alt: "ইব্রাহিম" },
+      { no: 15, name: "সূরা আল-হিজর", ayahs: 99, para: "পারা ১৪", en: "hijr" },
+      { no: 16, name: "সূরা আন-নাহল", ayahs: 128, para: "পারা ১৪", en: "nahl nahal" },
+      { no: 17, name: "সূরা বনী ইসরাঈল (আল-ইসরা)", ayahs: 111, para: "পারা ১৫", en: "isra bani israil", alt: "বনি ইসরাইল ইসরা" },
+      { no: 18, name: "সূরা আল-কাহফ", ayahs: 110, para: "পারা ১৫–১৬", en: "kahf kahaf", alt: "কাহাফ" },
+      { no: 19, name: "সূরা মারইয়াম", ayahs: 98, para: "পারা ১৬", en: "maryam mariam", alt: "মরিয়ম মারিয়াম" },
+      { no: 20, name: "সূরা ত্বা-হা", ayahs: 135, para: "পারা ১৬", en: "taha ta ha", alt: "ত্বাহা ত্বহা তহা" },
+      { no: 21, name: "সূরা আল-আম্বিয়া", ayahs: 112, para: "পারা ১৭", en: "anbiya ambiya" },
+      { no: 22, name: "সূরা আল-হাজ্জ", ayahs: 78, para: "পারা ১৭", en: "hajj haj", alt: "হজ হজ্জ" },
+      { no: 23, name: "সূরা আল-মুমিনুন", ayahs: 118, para: "পারা ১৮", en: "muminun muminoon", alt: "মুমীনুন" },
+      { no: 24, name: "সূরা আন-নূর", ayahs: 64, para: "পারা ১৮", en: "nur noor", alt: "নুর" },
+      { no: 25, name: "সূরা আল-ফুরকান", ayahs: 77, para: "পারা ১৮–১৯", en: "furqan furkan" },
+      { no: 26, name: "সূরা আশ-শুআরা", ayahs: 227, para: "পারা ১৯", en: "shuara shu'ara" },
+      { no: 27, name: "সূরা আন-নামল", ayahs: 93, para: "পারা ১৯–২০", en: "naml namal" },
+      { no: 28, name: "সূরা আল-কাসাস", ayahs: 88, para: "পারা ২০", en: "qasas kasas" },
+      { no: 29, name: "সূরা আল-আনকাবুত", ayahs: 69, para: "পারা ২০–২১", en: "ankabut ankaboot" },
+      { no: 30, name: "সূরা আর-রূম", ayahs: 60, para: "পারা ২১", en: "rum room", alt: "রুম" },
+      { no: 31, name: "সূরা লুকমান", ayahs: 34, para: "পারা ২১", en: "luqman lukman", alt: "লোকমান" },
+      { no: 32, name: "সূরা আস-সাজদাহ", ayahs: 30, para: "পারা ২১", en: "sajdah sajda", alt: "সেজদা আলিফ লাম মীম সাজদা" },
+      { no: 33, name: "সূরা আল-আহযাব", ayahs: 73, para: "পারা ২১–২২", en: "ahzab ahjab" },
+      { no: 34, name: "সূরা সাবা", ayahs: 54, para: "পারা ২২", en: "saba" },
+      { no: 35, name: "সূরা ফাতির", ayahs: 45, para: "পারা ২২", en: "fatir" },
+      { no: 36, name: "সূরা ইয়াসীন", ayahs: 83, para: "পারা ২২–২৩", en: "yasin yaseen ya-sin", alt: "ইয়াসিন ইয়াছিন ইয়াছীন ইয়া সীন" },
+      { no: 37, name: "সূরা আস-সাফফাত", ayahs: 182, para: "পারা ২৩", en: "saffat" },
+      { no: 38, name: "সূরা ছোয়াদ", ayahs: 88, para: "পারা ২৩", en: "sad saad swad", alt: "সাদ সোয়াদ" },
+      { no: 39, name: "সূরা আয-যুমার", ayahs: 75, para: "পারা ২৩–২৪", en: "zumar jumar" },
+      { no: 40, name: "সূরা গাফির (আল-মুমিন)", ayahs: 85, para: "পারা ২৪", en: "ghafir mumin", alt: "মুমিন হা মীম" },
+      { no: 41, name: "সূরা ফুসসিলাত (হা-মীম সাজদাহ)", ayahs: 54, para: "পারা ২৪–২৫", en: "fussilat ha mim sajdah", alt: "হামীম সাজদা সেজদা" },
+      { no: 42, name: "সূরা আশ-শূরা", ayahs: 53, para: "পারা ২৫", en: "shura shoora", alt: "শুরা" },
+      { no: 43, name: "সূরা আয-যুখরুফ", ayahs: 89, para: "পারা ২৫", en: "zukhruf jukhruf" },
+      { no: 44, name: "সূরা আদ-দুখান", ayahs: 59, para: "পারা ২৫", en: "dukhan dokhan" },
+      { no: 45, name: "সূরা আল-জাসিয়াহ", ayahs: 37, para: "পারা ২৫", en: "jathiyah jasia" },
+      { no: 46, name: "সূরা আল-আহকাফ", ayahs: 35, para: "পারা ২৬", en: "ahqaf ahkaf" },
+      { no: 47, name: "সূরা মুহাম্মদ", ayahs: 38, para: "পারা ২৬", en: "muhammad mohammad", alt: "মোহাম্মদ" },
+      { no: 48, name: "সূরা আল-ফাতহ", ayahs: 29, para: "পারা ২৬", en: "fath fatah", alt: "ফাতাহ ফাত্হ" },
+      { no: 49, name: "সূরা আল-হুজুরাত", ayahs: 18, para: "পারা ২৬", en: "hujurat" },
+      { no: 50, name: "সূরা কাফ", ayahs: 45, para: "পারা ২৬", en: "qaf kaaf" },
+      { no: 51, name: "সূরা আয-যারিয়াত", ayahs: 60, para: "পারা ২৬–২৭", en: "dhariyat zariyat" },
+      { no: 52, name: "সূরা আত-তূর", ayahs: 49, para: "পারা ২৭", en: "tur toor", alt: "তুর" },
+      { no: 53, name: "সূরা আন-নাজম", ayahs: 62, para: "পারা ২৭", en: "najm najam" },
+      { no: 54, name: "সূরা আল-কামার", ayahs: 55, para: "পারা ২৭", en: "qamar kamar" },
+      { no: 55, name: "সূরা আর-রহমান", ayahs: 78, para: "পারা ২৭", en: "rahman rahmaan", alt: "রহমান রাহমান" },
+      { no: 56, name: "সূরা আল-ওয়াকিয়াহ", ayahs: 96, para: "পারা ২৭", en: "waqiah waqia wakia", alt: "ওয়াকিয়া ওয়াকিয়া" },
+      { no: 57, name: "সূরা আল-হাদীদ", ayahs: 29, para: "পারা ২৭", en: "hadid hadeed" },
+      { no: 58, name: "সূরা আল-মুজাদালাহ", ayahs: 22, para: "পারা ২৮", en: "mujadilah mujadala" },
+      { no: 59, name: "সূরা আল-হাশর", ayahs: 24, para: "পারা ২৮", en: "hashr hashor" },
+      { no: 60, name: "সূরা আল-মুমতাহিনাহ", ayahs: 13, para: "পারা ২৮", en: "mumtahanah mumtahina" },
+      { no: 61, name: "সূরা আস-সাফ", ayahs: 14, para: "পারা ২৮", en: "saff saf" },
+      { no: 62, name: "সূরা আল-জুমুআহ", ayahs: 11, para: "পারা ২৮", en: "jumuah jumma", alt: "জুমা জুম্মাহ" },
+      { no: 63, name: "সূরা আল-মুনাফিকুন", ayahs: 11, para: "পারা ২৮", en: "munafiqun munafikun" },
+      { no: 64, name: "সূরা আত-তাগাবুন", ayahs: 18, para: "পারা ২৮", en: "taghabun tagabun" },
+      { no: 65, name: "সূরা আত-তালাক", ayahs: 12, para: "পারা ২৮", en: "talaq talak" },
+      { no: 66, name: "সূরা আত-তাহরীম", ayahs: 12, para: "পারা ২৮", en: "tahrim tahreem" },
+      { no: 67, name: "সূরা আল-মুলক", ayahs: 30, para: "পারা ২৯", en: "mulk tabarak", alt: "মুলুক তাবারাকাল্লাযি" },
+      { no: 68, name: "সূরা আল-কলম", ayahs: 52, para: "পারা ২৯", en: "qalam kalam" },
+      { no: 69, name: "সূরা আল-হাক্কাহ", ayahs: 52, para: "পারা ২৯", en: "haqqah hakka" },
+      { no: 70, name: "সূরা আল-মা'আরিজ", ayahs: 44, para: "পারা ২৯", en: "maarij ma'arij", alt: "মারিজ" },
+      { no: 71, name: "সূরা নূহ", ayahs: 28, para: "পারা ২৯", en: "nuh nooh", alt: "নুহ" },
+      { no: 72, name: "সূরা আল-জিন", ayahs: 28, para: "পারা ২৯", en: "jinn jin" },
+      { no: 73, name: "সূরা আল-মুযযাম্মিল", ayahs: 20, para: "পারা ২৯", en: "muzzammil muzammil" },
+      { no: 74, name: "সূরা আল-মুদ্দাসসির", ayahs: 56, para: "পারা ২৯", en: "muddaththir mudassir" },
+      { no: 75, name: "সূরা আল-কিয়ামাহ", ayahs: 40, para: "পারা ২৯", en: "qiyamah keyamah", alt: "কিয়ামত" },
+      { no: 76, name: "সূরা আদ-দাহর (আল-ইনসান)", ayahs: 31, para: "পারা ২৯", en: "insan dahr", alt: "দাহর ইনসান" },
+      { no: 77, name: "সূরা আল-মুরসালাত", ayahs: 50, para: "পারা ২৯", en: "mursalat" }
     ];
 
-    // ২য় পারা থেকে ২৮তম পারা পর্যন্ত
-    const QURAN_PARAS_2_28 = [
+    // পারা অনুযায়ী তালিকা (১ম থেকে ২৯তম পারা)
+    const QURAN_PARAS_1_29 = [
+      { no: 1, name: "১ম পারা — আলিফ-লাম-মীম" },
       { no: 2, name: "২য় পারা — সায়াকুলু" },
       { no: 3, name: "৩য় পারা — তিলকার রুসুল" },
       { no: 4, name: "৪র্থ পারা — লান তানালু" },
@@ -599,7 +716,8 @@
       { no: 25, name: "২৫তম পারা — ইলাইহি ইউরাদ্দু" },
       { no: 26, name: "২৬তম পারা — হা-মীম" },
       { no: 27, name: "২৭তম পারা — কালা ফামা খাতবুকুম" },
-      { no: 28, name: "২৮তম পারা — কাদ সামিআল্লাহ" }
+      { no: 28, name: "২৮তম পারা — কাদ সামিআল্লাহ" },
+      { no: 29, name: "২৯তম পারা — তাবারাকাল্লাযি" }
     ];
 
     let authTeacher = null;
@@ -615,8 +733,9 @@
       category: "",
       itemName: "",
       maxAyah: 0,
-      isPara1: false,
-      isQuranNazeraOnly: false,
+      isQuranSection: false,
+      quranTab: "surah", // surah | para
+      isQuranParaMode: false,
       isQaida: false,
       isNamazDua: false,
       mode: "",
@@ -641,6 +760,27 @@
     function normalizeDigits(s) {
       const map = { "০":"0","১":"1","২":"2","৩":"3","৪":"4","৫":"5","৬":"6","৭":"7","৮":"8","৯":"9" };
       return String(s || "").replace(/[০-৯]/g, d => map[d]).trim();
+    }
+
+    function normCard(s) {
+      return normalizeDigits(s).replace(/\s+/g, "").toUpperCase();
+    }
+
+    function getCardNo(st) {
+      const c = String((st && st.cardNo) || "").trim();
+      return (c && c !== "-") ? c : "";
+    }
+
+    // সার্চের সময় বাংলা বানানের সূক্ষ্ম পার্থক্য (য়/য়, ি/ী, ু/ূ) ও সংখ্যা মিলিয়ে নেওয়ার ফাংশন
+    function normSearch(s) {
+      return normalizeDigits(s)
+        .toLowerCase()
+        .replace(/\u09AF\u09BC/g, "\u09DF")
+        .replace(/\u09A1\u09BC/g, "\u09DC")
+        .replace(/\u09A2\u09BC/g, "\u09DD")
+        .replace(/ী/g, "ি")
+        .replace(/ূ/g, "ু")
+        .trim();
     }
 
     function isRealMode(m) {
@@ -782,15 +922,66 @@
     }
 
     function renderStudentList() {
-      const q = document.getElementById("searchBox").value.trim().toLowerCase();
-      const filtered = allStudents.filter(st => {
+      const rawQ = document.getElementById("searchBox").value.trim();
+      const qCard = normCard(rawQ);
+      const qText = normSearch(rawQ);
+      const isIdQuery = Boolean(qCard) && (/^\d+$/.test(qCard) || (/^[A-Z0-9\-\/]+$/.test(qCard) && /\d/.test(qCard)));
+
+      const warnEl = document.getElementById("cardWarnBox");
+      const missingCardField = allStudents.length > 0 && allStudents.every(st => typeof st.cardNo === "undefined");
+      if (warnEl) warnEl.style.display = missingCardField ? "block" : "none";
+
+      const baseList = allStudents.filter(st => {
         if (listFilter === "pending" && st.todayCount > 0) return false;
         if (listFilter === "done" && st.todayCount === 0) return false;
-        if (!q) return true;
-        return String(st.id).toLowerCase().includes(q) ||
-               String(st.name).toLowerCase().includes(q) ||
-               String(st.className || "").toLowerCase().includes(q);
+        return true;
       });
+
+      let filtered = baseList;
+
+      if (rawQ) {
+        if (isIdQuery) {
+          // প্রথমে শুধুমাত্র কলাম F (cardNo) থেকে খোঁজা হচ্ছে
+          const exactCard = [];
+          const prefixCard = [];
+          const containsCard = [];
+          baseList.forEach(st => {
+            const c = normCard(getCardNo(st));
+            if (!c) return;
+            if (c === qCard) exactCard.push(st);
+            else if (c.startsWith(qCard)) prefixCard.push(st);
+            else if (c.includes(qCard)) containsCard.push(st);
+          });
+          filtered = exactCard.concat(prefixCard, containsCard);
+
+          const anyCardMatchInAll = allStudents.some(st => {
+            const c = normCard(getCardNo(st));
+            return c && c.includes(qCard);
+          });
+
+          // কলাম F-এ কোনো মিল না থাকলে শুধু যাদের কলাম F ফাঁকা তাদের কলাম A দেখাবে
+          if (filtered.length === 0 && !anyCardMatchInAll) {
+            const exactId = [];
+            const prefixId = [];
+            const containsId = [];
+            baseList.forEach(st => {
+              if (getCardNo(st)) return;
+              const idN = normCard(st.id);
+              if (idN === qCard) exactId.push(st);
+              else if (idN.startsWith(qCard)) prefixId.push(st);
+              else if (idN.includes(qCard)) containsId.push(st);
+            });
+            filtered = exactId.concat(prefixId, containsId);
+          }
+        } else {
+          filtered = baseList.filter(st => {
+            const c = normCard(getCardNo(st));
+            return normSearch(st.name).includes(qText) ||
+                   normSearch(st.className || "").includes(qText) ||
+                   (c && c.includes(qCard));
+          });
+        }
+      }
 
       document.getElementById("listCountText").innerText = `মোট দেখাচ্ছে: ${toBn(filtered.length)} জন`;
       const container = document.getElementById("studentList");
@@ -802,15 +993,23 @@
 
       container.innerHTML = filtered.map(st => {
         const idx = allStudents.indexOf(st);
+        const cardNo = getCardNo(st);
+        const displayId = cardNo || st.id;
+        const metaParts = [st.className || "শ্রেণী দেওয়া নেই"];
+        if (cardNo && normCard(cardNo) !== normCard(st.id)) {
+          metaParts.push("অফিশিয়াল ID: " + st.id);
+        } else if (!cardNo && typeof st.cardNo !== "undefined") {
+          metaParts.push("কার্ড নং ফাঁকা");
+        }
         const lastTxt = st.lastReport ? formatLastReportLine(st.lastReport) : "এখনো রিপোর্ট হয়নি";
         const badge = st.todayCount > 0
           ? `<span class="done-badge">✓ আজ ${toBn(st.todayCount)}টি</span>`
           : "";
         return `<div class="student-card" onclick="openStudent(${idx})">
-          <div class="id-pill">${escapeHtml(st.id)}</div>
+          <div class="id-pill">${escapeHtml(displayId)}</div>
           <div class="st-info">
             <div class="st-name">${escapeHtml(st.name)}</div>
-            <div class="st-meta">${escapeHtml(st.className || "শ্রেণী দেওয়া নেই")}</div>
+            <div class="st-meta">${escapeHtml(metaParts.join(" • "))}</div>
             <div class="st-last">${escapeHtml(lastTxt)}</div>
           </div>
           ${badge}
@@ -842,7 +1041,14 @@
       hideAllViews();
       document.getElementById("viewStudent").style.display = "block";
       document.getElementById("selStName").innerText = selectedStudent.name;
-      document.getElementById("selStMeta").innerText = `ID: ${selectedStudent.id} | ${selectedStudent.className || "-"}`;
+
+      const cardNo = getCardNo(selectedStudent);
+      const idMeta = cardNo
+        ? (normCard(cardNo) !== normCard(selectedStudent.id)
+            ? `কার্ড নং: ${cardNo} | অফিশিয়াল ID: ${selectedStudent.id}`
+            : `কার্ড নং: ${cardNo}`)
+        : `ID: ${selectedStudent.id} (কার্ড নং ফাঁকা)`;
+      document.getElementById("selStMeta").innerText = `${idMeta} | ${selectedStudent.className || "-"}`;
 
       const badge = document.getElementById("selStTodayBadge");
       if (selectedStudent.todayCount > 0) {
@@ -903,8 +1109,9 @@
         category: "",
         itemName: "",
         maxAyah: 0,
-        isPara1: false,
-        isQuranNazeraOnly: false,
+        isQuranSection: false,
+        quranTab: "surah",
+        isQuranParaMode: false,
         isQaida: false,
         isNamazDua: false,
         mode: "",
@@ -937,6 +1144,12 @@
       window.scrollTo(0, 0);
     }
 
+    function switchQuranTab(tab) {
+      wizard.quranTab = tab;
+      wizard.surahFilter = "";
+      renderWizard();
+    }
+
     function renderWizard() {
       const bc = [selectedStudent.name];
       if (wizard.category) bc.push(wizard.category);
@@ -958,16 +1171,8 @@
               <div><div class="cat-title">২. আম্মা পারা (৩০তম পারা)</div><div class="cat-sub">সূরা আন-নাবা থেকে সূরা আন-নাস (৩৭টি সূরা)</div></div>
               <div class="cat-arrow">›</div>
             </button>
-            <button type="button" class="cat-btn" onclick="pickCategory('para1')">
-              <div><div class="cat-title">৩. ১ম পারা (আলিফ-লাম-মীম)</div><div class="cat-sub">হিফজ / নাজেরা — সরাসরি আয়াত নম্বর</div></div>
-              <div class="cat-arrow">›</div>
-            </button>
-            <button type="button" class="cat-btn" onclick="pickCategory('para29')">
-              <div><div class="cat-title">৪. ২৯তম পারা (তাবারাকাল্লাযি)</div><div class="cat-sub">সূরা আল-মুলক থেকে সূরা আল-মুরসালাত (১১টি সূরা)</div></div>
-              <div class="cat-arrow">›</div>
-            </button>
             <button type="button" class="cat-btn" onclick="pickCategory('quran')">
-              <div><div class="cat-title">৫. কোরআন শরীফ (পারা ২–২৮)</div><div class="cat-sub">শুধু নাজেরা — পারা নির্বাচন করুন</div></div>
+              <div><div class="cat-title">৩. কোরআন শরীফ (পারা ১–২৯)</div><div class="cat-sub">সূরা ১–৭৭ (ইয়াসীন, মুলক, কাহফ...) ও পারা ১–২৯ — হিফজ / নাজেরা</div></div>
               <div class="cat-arrow">›</div>
             </button>
           </div>`;
@@ -995,28 +1200,37 @@
           return;
         }
 
-        if (wizard.isQuranNazeraOnly) {
+        if (wizard.isQuranSection) {
+          const isSurahTab = wizard.quranTab !== "para";
+          const placeholder = isSurahTab
+            ? "🔍 সূরার নম্বর বা নাম লিখুন (যেমন: 36 বা ইয়াসীন)..."
+            : "🔍 পারা নম্বর বা নাম লিখুন (যেমন: 23 বা ২৩)...";
+          const kind = isSurahTab ? "quranSurah" : "para";
           body.innerHTML = `
-            <div class="step-title">পারা নির্বাচন করুন (নাজেরা)</div>
-            <input type="text" class="search-box" placeholder="পারা নম্বর বা নাম খুঁজুন..." value="${escapeHtml(wizard.surahFilter)}" oninput="wizard.surahFilter=this.value; renderScrollItems('para');">
+            <div class="step-title">কোরআন শরীফ (১ম–২৯তম পারা)</div>
+            <div class="sub-tabs">
+              <button type="button" class="sub-tab-btn ${isSurahTab ? "active" : ""}" onclick="switchQuranTab('surah')">সূরা অনুযায়ী (১–৭৭)</button>
+              <button type="button" class="sub-tab-btn ${!isSurahTab ? "active" : ""}" onclick="switchQuranTab('para')">পারা অনুযায়ী (১–২৯)</button>
+            </div>
+            <input type="text" class="search-box" placeholder="${placeholder}" value="${escapeHtml(wizard.surahFilter)}" oninput="wizard.surahFilter=this.value; renderScrollItems('${kind}');">
             <div id="scrollItems" class="scroll-list"></div>`;
-          renderScrollItems("para");
+          renderScrollItems(kind);
           return;
         }
 
-        const src = wizard.category.includes("আম্মা") ? "amma" : "para29";
+        // আম্মা পারা
         body.innerHTML = `
-          <div class="step-title">সূরা নির্বাচন করুন</div>
-          <input type="text" class="search-box" placeholder="সূরার নাম খুঁজুন..." value="${escapeHtml(wizard.surahFilter)}" oninput="wizard.surahFilter=this.value; renderScrollItems('${src}');">
+          <div class="step-title">সূরা নির্বাচন করুন (আম্মা পারা)</div>
+          <input type="text" class="search-box" placeholder="🔍 সূরার নম্বর বা নাম খুঁজুন..." value="${escapeHtml(wizard.surahFilter)}" oninput="wizard.surahFilter=this.value; renderScrollItems('amma');">
           <div id="scrollItems" class="scroll-list"></div>`;
-        renderScrollItems(src);
+        renderScrollItems("amma");
         return;
       }
 
       if (wizard.step === "namazDua") {
         const listHtml = NAMAZ_DUAS.map((item, idx) => `
           <button type="button" class="item-btn" onclick="pickNamazDua(${idx})">
-            <span>${toBn(idx + 1)}. ${escapeHtml(item.name)}</span>
+            <span class="item-main">${toBn(idx + 1)}. ${escapeHtml(item.name)}</span>
             <span class="item-sub">${item.ayahs > 0 ? toBn(item.ayahs) + " আয়াত" : "হিফজ / নাজেরা"} ›</span>
           </button>`).join("");
         body.innerHTML = `
@@ -1026,14 +1240,8 @@
       }
 
       if (wizard.step === "mode") {
-        const para1Toggle = wizard.isPara1 ? `
-          <div style="display:flex; gap:8px; margin-bottom:12px;">
-            <button type="button" class="chip ${wizard.itemName.includes('বাকারা') ? 'active' : ''}" onclick="setPara1Surah('সূরা আল-বাকারা', 141)">সূরা আল-বাকারা (১–১৪১)</button>
-            <button type="button" class="chip ${wizard.itemName.includes('ফাতিহা') ? 'active' : ''}" onclick="setPara1Surah('সূরা আল-ফাতিহা', 7)">সূরা আল-ফাতিহা (১–৭)</button>
-          </div>` : "";
         body.innerHTML = `
           <div class="step-title">পড়ার ধরন বেছে নিন</div>
-          ${para1Toggle}
           <div class="two-grid">
             <button type="button" class="big-choice hifz ${wizard.mode==='হিফজ'?'selected':''}" onclick="pickMode('হিফজ')">
               হিফজ<span>মুখস্থ শোনানো</span>
@@ -1046,14 +1254,14 @@
       }
 
       if (wizard.step === "completion") {
-        const isFreeTextPartial = wizard.isQaida || wizard.isQuranNazeraOnly || (wizard.isNamazDua && wizard.maxAyah === 0);
+        const isFreeTextPartial = wizard.isQaida || wizard.isQuranParaMode || (wizard.isNamazDua && wizard.maxAyah === 0);
         const partialLabel = wizard.isQaida
           ? "আংশিক / লাইন"
-          : (wizard.isQuranNazeraOnly ? "নির্দিষ্ট অংশ" : (isFreeTextPartial ? "আংশিক" : "আয়াত নম্বর"));
+          : (wizard.isQuranParaMode ? "নির্দিষ্ট অংশ" : (isFreeTextPartial ? "আংশিক" : "আয়াত নম্বর"));
         const partialSub = wizard.isQaida
           ? "পৃষ্ঠা বা লাইন লিখুন"
-          : (wizard.isQuranNazeraOnly ? "সূরা / পৃষ্ঠা / আয়াত" : (isFreeTextPartial ? "অংশ বা লাইন লিখুন" : `মোট ${toBn(wizard.maxAyah)} আয়াত`));
-        const completeSub = wizard.isQuranNazeraOnly ? "পূর্ণ পারা শেষ" : "সম্পূর্ণ শেষ";
+          : (wizard.isQuranParaMode ? "সূরা / পৃষ্ঠা / আয়াত" : (isFreeTextPartial ? "অংশ বা লাইন লিখুন" : `মোট ${toBn(wizard.maxAyah)} আয়াত`));
+        const completeSub = wizard.isQuranParaMode ? "পূর্ণ পারা শেষ" : "সম্পূর্ণ শেষ";
 
         const isComplete = wizard.completionType === "মুকাম্মাল";
         const isPartial = wizard.completionType === partialLabel;
@@ -1064,10 +1272,10 @@
             inputArea = `
               <label class="field-lbl">কত পৃষ্ঠা বা লাইন পর্যন্ত পড়েছে?</label>
               <input type="text" id="detailInput" class="text-in" placeholder="যেমন: পৃষ্ঠা ৫, লাইন ৪ পর্যন্ত">`;
-          } else if (wizard.isQuranNazeraOnly) {
+          } else if (wizard.isQuranParaMode) {
             inputArea = `
               <label class="field-lbl">সূরা / পৃষ্ঠা / আয়াত নম্বর লিখুন</label>
-              <input type="text" id="detailInput" class="text-in" placeholder="যেমন: সূরা আলে ইমরান, আয়াত ৫০ পর্যন্ত">`;
+              <input type="text" id="detailInput" class="text-in" placeholder="যেমন: পৃষ্ঠা ১০ পর্যন্ত / সূরা ইয়াসীন আয়াত ২০">`;
           } else if (wizard.isNamazDua && wizard.maxAyah === 0) {
             inputArea = `
               <label class="field-lbl">কতটুকু পড়েছে লিখুন</label>
@@ -1117,26 +1325,67 @@
     function renderScrollItems(kind) {
       const box = document.getElementById("scrollItems");
       if (!box) return;
-      const q = (wizard.surahFilter || "").trim().toLowerCase();
+      const qNorm = normSearch(wizard.surahFilter || "");
+      const isNum = /^\d+$/.test(qNorm);
+
       if (kind === "para") {
-        const list = QURAN_PARAS_2_28.filter(p =>
-          String(p.no).includes(q) || p.name.toLowerCase().includes(q)
-        );
+        let list = QURAN_PARAS_1_29.filter(p => {
+          if (!qNorm) return true;
+          if (isNum) return String(p.no).includes(qNorm);
+          return normSearch(p.name + " " + p.no).includes(qNorm);
+        });
+        if (isNum) {
+          list.sort((a, b) => {
+            const ae = String(a.no) === qNorm ? 0 : (String(a.no).startsWith(qNorm) ? 1 : 2);
+            const be = String(b.no) === qNorm ? 0 : (String(b.no).startsWith(qNorm) ? 1 : 2);
+            return (ae - be) || (a.no - b.no);
+          });
+        }
         box.innerHTML = list.length ? list.map(p => `
           <button type="button" class="item-btn" onclick="pickPara(${p.no})">
-            <span>${escapeHtml(p.name)}</span>
-            <span class="item-sub">নাজেরা ›</span>
+            <span class="item-main">${escapeHtml(p.name)}</span>
+            <span class="item-sub">হিফজ / নাজেরা ›</span>
           </button>`).join("") : `<div class="empty-msg">কোনো পারা পাওয়া যায়নি।</div>`;
         return;
       }
 
-      const arr = kind === "amma" ? AMMA_PARA_SURAHS : PARA_29_SURAHS;
-      const list = arr.filter(s =>
-        String(s.no).includes(q) || s.name.toLowerCase().includes(q)
-      );
+      if (kind === "quranSurah") {
+        let list = QURAN_SURAHS_1_77.filter(s => {
+          if (!qNorm) return true;
+          if (isNum) return String(s.no).includes(qNorm);
+          return normSearch(s.name + " " + (s.alt || "") + " " + (s.en || "") + " " + s.no).includes(qNorm);
+        });
+        if (isNum) {
+          list.sort((a, b) => {
+            const ae = String(a.no) === qNorm ? 0 : (String(a.no).startsWith(qNorm) ? 1 : 2);
+            const be = String(b.no) === qNorm ? 0 : (String(b.no).startsWith(qNorm) ? 1 : 2);
+            return (ae - be) || (a.no - b.no);
+          });
+        }
+        box.innerHTML = list.length ? list.map(s => `
+          <button type="button" class="item-btn" onclick="pickQuranSurah(${s.no})">
+            <span class="item-main">${toBn(s.no)}. ${escapeHtml(s.name)}</span>
+            <span class="item-sub">${toBn(s.ayahs)} আয়াত<br>${escapeHtml(s.para)}</span>
+          </button>`).join("") : `<div class="empty-msg">কোনো সূরা পাওয়া যায়নি। নম্বর (১–৭৭) বা নাম লিখে খুঁজুন।</div>`;
+        return;
+      }
+
+      // আম্মা পারা (৭৮–১১৪)
+      let list = AMMA_PARA_SURAHS.filter(s => {
+        if (!qNorm) return true;
+        if (isNum) return String(s.no).includes(qNorm);
+        return normSearch(s.name + " " + (s.alt || "") + " " + (s.en || "") + " " + s.no).includes(qNorm);
+      });
+      if (isNum) {
+        list.sort((a, b) => {
+          const ae = String(a.no) === qNorm ? 0 : (String(a.no).startsWith(qNorm) ? 1 : 2);
+          const be = String(b.no) === qNorm ? 0 : (String(b.no).startsWith(qNorm) ? 1 : 2);
+          return (ae - be) || (a.no - b.no);
+        });
+      }
       box.innerHTML = list.length ? list.map(s => `
-        <button type="button" class="item-btn" onclick="pickSurah('${kind}', ${s.no})">
-          <span>${toBn(s.no)}. ${escapeHtml(s.name)}</span>
+        <button type="button" class="item-btn" onclick="pickAmmaSurah(${s.no})">
+          <span class="item-main">${toBn(s.no)}. ${escapeHtml(s.name)}</span>
           <span class="item-sub">${toBn(s.ayahs)} আয়াত</span>
         </button>`).join("") : `<div class="empty-msg">কোনো সূরা পাওয়া যায়নি।</div>`;
     }
@@ -1148,8 +1397,9 @@
         completionType: "",
         maxAyah: 0,
         surahFilter: "",
-        isPara1: false,
-        isQuranNazeraOnly: false,
+        isQuranSection: false,
+        quranTab: "surah",
+        isQuranParaMode: false,
         isQaida: false,
         isNamazDua: false
       };
@@ -1158,28 +1408,24 @@
         goToStep("item", Object.assign(reset, { category: "নূরানী কায়দা", isQaida: true }));
       } else if (type === "amma") {
         goToStep("item", Object.assign(reset, { category: "আম্মা পারা" }));
-      } else if (type === "para1") {
-        goToStep("mode", Object.assign(reset, {
-          category: "১ম পারা (আলিফ-লাম-মীম)",
-          isPara1: true,
-          itemName: "সূরা আল-বাকারা",
-          maxAyah: 141
-        }));
-      } else if (type === "para29") {
-        goToStep("item", Object.assign(reset, { category: "২৯তম পারা" }));
       } else if (type === "quran") {
-        goToStep("item", Object.assign(reset, { category: "কোরআন শরীফ (পারা ২–২৮)", isQuranNazeraOnly: true }));
+        goToStep("item", Object.assign(reset, {
+          category: "কোরআন শরীফ (পারা ১–২৯)",
+          isQuranSection: true,
+          quranTab: "surah"
+        }));
       }
     }
 
     function pickQaida(lessonNo) {
-      // তখতি ১–১৫: হিফজ/নাজেরা ছাড়া সরাসরি সাবমিট স্ক্রিনে যায় (মুকাম্মাল আগে থেকেই সিলেক্ট থাকে)
+      // তখতি ১–১৫: হিফজ/নাজেরা ছাড়া সরাসরি সাবমিট স্ক্রিনে যায়
       goToStep("completion", {
         itemName: `তখতি নং ${toBn(lessonNo)}`,
         mode: "—",
         completionType: "মুকাম্মাল",
         maxAyah: 0,
         isQaida: true,
+        isQuranParaMode: false,
         isNamazDua: false
       });
     }
@@ -1188,6 +1434,7 @@
       goToStep("namazDua", {
         category: "নামাজের দোয়া সমূহ",
         isQaida: false,
+        isQuranParaMode: false,
         isNamazDua: true,
         itemName: "",
         mode: "",
@@ -1203,6 +1450,7 @@
       goToStep("mode", {
         category: "নামাজের দোয়া সমূহ",
         isQaida: false,
+        isQuranParaMode: false,
         isNamazDua: true,
         itemName: found.name,
         maxAyah: found.ayahs,
@@ -1211,30 +1459,38 @@
       });
     }
 
-    function pickSurah(kind, no) {
-      const arr = kind === "amma" ? AMMA_PARA_SURAHS : PARA_29_SURAHS;
-      const found = arr.find(s => s.no === no);
+    function pickAmmaSurah(no) {
+      const found = AMMA_PARA_SURAHS.find(s => s.no === no);
       if (!found) return;
       goToStep("mode", {
         itemName: found.name,
         maxAyah: found.ayahs,
+        isQuranParaMode: false,
         mode: "",
         completionType: ""
       });
     }
 
-    function setPara1Surah(name, maxA) {
-      wizard.itemName = name;
-      wizard.maxAyah = maxA;
-      renderWizard();
+    function pickQuranSurah(no) {
+      const found = QURAN_SURAHS_1_77.find(s => s.no === no);
+      if (!found) return;
+      goToStep("mode", {
+        itemName: found.name,
+        maxAyah: found.ayahs,
+        isQuranParaMode: false,
+        mode: "",
+        completionType: ""
+      });
     }
 
     function pickPara(paraNo) {
-      const found = QURAN_PARAS_2_28.find(p => p.no === paraNo);
+      const found = QURAN_PARAS_1_29.find(p => p.no === paraNo);
       if (!found) return;
-      goToStep("completion", {
+      goToStep("mode", {
         itemName: found.name,
-        mode: "নাজেরা",
+        maxAyah: 0,
+        isQuranParaMode: true,
+        mode: "",
         completionType: ""
       });
     }
@@ -1267,7 +1523,7 @@
 
       let ayahDetail = "সম্পূর্ণ";
       if (wizard.completionType !== "মুকাম্মাল") {
-        if (wizard.isQaida || wizard.isQuranNazeraOnly || (wizard.isNamazDua && wizard.maxAyah === 0)) {
+        if (wizard.isQaida || wizard.isQuranParaMode || (wizard.isNamazDua && wizard.maxAyah === 0)) {
           const val = (document.getElementById("detailInput") ? document.getElementById("detailInput").value : "").trim();
           if (!val) {
             showToast("অনুগ্রহ করে কতটুকু পড়েছে লিখুন।", "err");
@@ -1307,6 +1563,7 @@
       btn.disabled = true;
       btn.innerText = "⏳ সেভ হচ্ছে...";
 
+      // Daily_Reports ও Attendance-এর সাথে মিল রাখতে অফিশিয়াল ID (কলাম A) পাঠানো হচ্ছে
       const qs = new URLSearchParams({
         action: "addReport",
         tid: authTeacher.id,
@@ -1342,11 +1599,15 @@
           myTodayCount++;
           document.getElementById("myTodayBadge").innerText = `আজ আমার: ${toBn(myTodayCount)}টি`;
 
+          const cardNo = getCardNo(selectedStudent);
+          const idSummary = cardNo
+            ? `কার্ড নং: ${escapeHtml(cardNo)}${normCard(cardNo) !== normCard(selectedStudent.id) ? " | ID: " + escapeHtml(selectedStudent.id) : ""}`
+            : `ID: ${escapeHtml(selectedStudent.id)}`;
           const modeText = isRealMode(wizard.mode) ? `${escapeHtml(wizard.mode)} • ` : "";
           hideAllViews();
           document.getElementById("viewSuccess").style.display = "block";
           document.getElementById("successSummary").innerHTML = `
-            <strong>${escapeHtml(selectedStudent.name)} (ID: ${escapeHtml(selectedStudent.id)})</strong><br>
+            <strong>${escapeHtml(selectedStudent.name)} (${idSummary})</strong><br>
             ${escapeHtml(wizard.category)} • ${escapeHtml(wizard.itemName)}<br>
             ${modeText}${escapeHtml(ayahDetail)}
             ${wizard.quality ? `<br>মান: ${escapeHtml(wizard.quality)}` : ""}`;
