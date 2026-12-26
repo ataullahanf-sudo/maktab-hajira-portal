@@ -168,8 +168,46 @@
       processAttendance(val, 'manual');
     }
 
+    // === অস্থায়ী সমাধান শুরু: পুরোনো ছাপা কার্ড (হানিফ খাঁন পর্যন্ত, QR 1–102) → নতুন কলাম A ID ===
+    // ভবিষ্যতে সব পিভিসি কার্ডে ফ্রেশ QR দিলে এই ফাংশনটি ও processAttendance-এর কল-লাইনটি মুছে দেবেন
+    function fixOldQrId(rawQrText) {
+      let text = String(rawQrText || "").trim();
+
+      // বাংলা সংখ্যা (০-৯) থাকলে ইংরেজি সংখ্যায় রূপান্তর
+      text = text.replace(/[০-৯]/g, function(d) {
+        return "০১২৩৪৫৬৭৮৯".indexOf(d);
+      });
+
+      // ফ্রেশ কার্ডে "N-" প্রিফিক্স থাকলে (যেমন N-101, N-102) সরাসরি নম্বরটি নেবে
+      if (/^N-/i.test(text)) {
+        return text.replace(/^N-/i, "").trim();
+      }
+
+      // শুধু সংখ্যা না হলে (যেমন শিক্ষকের ID: T01) যেমন আছে তেমনই রাখবে
+      if (!/^\d+$/.test(text)) {
+        return text;
+      }
+
+      const num = parseInt(text, 10);
+
+      if (num >= 1 && num <= 20) {
+        return String(num);     // আবরার – আলমাস খান
+      }
+      if (num >= 22 && num <= 72) {
+        return String(num - 1); // আয়ূষ সেখ – শিহাব মুন্সী (21–71)
+      }
+      if (num >= 74 && num <= 102) {
+        return String(num - 2); // রায়হান শেখ – হানিফ খাঁন (72–100)
+      }
+
+      // 103 এবং তার ওপরের ফ্রেশ QR কার্ড অপরিবর্তিত থাকবে
+      return String(num);
+    }
+    // === অস্থায়ী সমাধান শেষ ===
+
     function processAttendance(rawId, inputType) {
-      const cleanId = rawId.trim().toUpperCase();
+      const normalizedRaw = (inputType === 'qr') ? fixOldQrId(rawId) : String(rawId || "");
+      const cleanId = normalizedRaw.trim().toUpperCase();
       if (!cleanId) return;
 
       const scanKey = `${cleanId}_${currentMode}`;
